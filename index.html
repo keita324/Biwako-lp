@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="preload" as="image" href="assets/img/photo/hero-1.webp">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -48,6 +49,12 @@
 </header>
 
 <div class="hero" id="top">
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__slide is-active"><img src="assets/img/photo/hero-1.webp" alt="" fetchpriority="high"></div>
+    <div class="hero__slide"><img data-src="assets/img/photo/hero-2.webp" alt=""></div>
+    <div class="hero__slide"><img data-src="assets/img/photo/hero-3.webp" alt=""></div>
+    <div class="hero__slide"><img data-src="assets/img/photo/hero-4.webp" alt=""></div>
+  </div>
   <div class="hero__body">
     <h1 class="hero__logo"><img src="assets/img/logo.png" alt="びわ湖大花火大会 2026" width="708" height="422"></h1>
     <div class="hero__info">
@@ -60,14 +67,9 @@
       <a href="#venue-map" class="textlink">会場マップ</a>
     </div>
   </div>
-  <!-- びわ湖大花火大会の写真。小さく並べて流すことで、元写真の解像度でもきれいに見せています -->
-  <div class="mosaic" aria-hidden="true"><div class="mosaic__inner">
-    <div class="mosaic__col"><div class="track"><div class="tile tile--a"><img src="assets/img/tiles/t1.webp" alt="" decoding="async"></div><div class="tile tile--b"><img src="assets/img/tiles/t8.webp" alt="" decoding="async"></div><div class="tile tile--c"><img src="assets/img/tiles/t5.webp" alt="" decoding="async"></div><div class="tile tile--a"><img src="assets/img/tiles/t3.webp" alt="" decoding="async"></div></div></div>
-    <div class="mosaic__col mosaic__col--rev"><div class="track"><div class="tile tile--c"><img src="assets/img/tiles/t2.webp" alt="" decoding="async"></div><div class="tile tile--a"><img src="assets/img/tiles/t6.webp" alt="" decoding="async"></div><div class="tile tile--b"><img src="assets/img/tiles/t7.webp" alt="" decoding="async"></div><div class="tile tile--b"><img src="assets/img/tiles/t4.webp" alt="" decoding="async"></div></div></div>
-    <div class="mosaic__col"><div class="track"><div class="tile tile--b"><img src="assets/img/tiles/t9.webp" alt="" decoding="async"></div><div class="tile tile--c"><img src="assets/img/tiles/t4.webp" alt="" decoding="async"></div><div class="tile tile--a"><img src="assets/img/tiles/t2.webp" alt="" decoding="async"></div><div class="tile tile--b"><img src="assets/img/tiles/t1.webp" alt="" decoding="async"></div></div></div>
-  </div></div>
-  <div class="wave" aria-hidden="true">
-    <svg viewBox="0 0 1440 70" preserveAspectRatio="none"><path class="wave__fill" d="M0 40 C 220 4, 440 4, 720 34 S 1220 66, 1440 24 V70 H0 Z"/><path class="wave__line" d="M0 40 C 220 4, 440 4, 720 34 S 1220 66, 1440 24"/></svg>
+  <div class="hero__progress" aria-hidden="true">
+    <span class="hero__count"><b>01</b> / 04</span>
+    <span class="hero__bars"><i class="is-active"></i><i></i><i></i><i></i></span>
   </div>
 </div>
 

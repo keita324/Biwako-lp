@@ -14,6 +14,46 @@
   }
 
   /* ------------------------------------------------------------------
+     背景写真の切り替え（右下に枚数と進み具合を表示）
+     ------------------------------------------------------------------ */
+  (function slides() {
+    var items = $$('.hero__slide');
+    var bars = $$('.hero__bars i');
+    var count = $('.hero__count b');
+    if (items.length < 2) return;
+    // 2枚目以降はページ表示後に読み込む
+    window.addEventListener('load', function () {
+      items.forEach(function (el) {
+        var img = $('img', el);
+        if (img && img.dataset.src) img.src = img.dataset.src;
+      });
+    });
+    if (reduceMotion) return;
+    var index = 0;
+    var DURATION = 7000;
+    function show(next) {
+      var current = items[index];
+      current.classList.add('is-leaving');
+      current.classList.remove('is-active');
+      items[next].classList.add('is-active');
+      setTimeout(function () { current.classList.remove('is-leaving'); }, 2600);
+      bars.forEach(function (b, i) {
+        b.classList.toggle('is-active', i === next);
+        b.classList.toggle('is-done', i < next);
+      });
+      if (count) count.textContent = ('0' + (next + 1)).slice(-2);
+      index = next;
+    }
+    setInterval(function () {
+      if (document.hidden) return;
+      var next = (index + 1) % items.length;
+      var img = $('img', items[next]);
+      if (!img || !img.complete || !img.naturalWidth) return;
+      show(next);
+    }, DURATION);
+  })();
+
+  /* ------------------------------------------------------------------
      写真を流す（途切れないように中身を複製する）
      ------------------------------------------------------------------ */
   if (!reduceMotion) {
@@ -43,73 +83,116 @@
   })();
 
   /* ------------------------------------------------------------------
-     席種：販売中／完売の振り分けと絞り込み
+     席種：カテゴリごとにまとめ、「すべて」では各カテゴリの先頭だけ表示
      ------------------------------------------------------------------ */
   (function seats() {
     var root = $('#seats');
     if (!root) return;
-    var cards = $$('.seat', root);
-    var available = cards.filter(function (c) { return !c.classList.contains('is-soldout'); });
-    var soldout = cards.filter(function (c) { return c.classList.contains('is-soldout'); });
-    var frag = document.createDocumentFragment();
-    var sold = null;
+    var buttons = $$('.filter__btn');
+    var groups = buttons
+      .filter(function (b) { return b.dataset.filter !== 'all'; })
+      .map(function (b) { return { id: b.dataset.filter, label: b.textContent.trim(), cards: [], expanded: false }; });
+    var byId = {};
+    groups.forEach(function (g) { byId[g.id] = g; });
 
-    if (available.length) {
-      var title = document.createElement('h3');
-      title.className = 'seats__title';
-      title.textContent = '販売中の席種';
-      frag.appendChild(title);
-      var grid = document.createElement('div');
-      grid.className = 'seats__grid';
-      available.forEach(function (c) { grid.appendChild(c); });
-      frag.appendChild(grid);
-    }
-
-    if (soldout.length) {
-      sold = document.createElement('details');
-      sold.className = 'acc seats__sold';
-      // 販売中の席種がひとつもないときは、最初から開いておく
-      if (!available.length) sold.open = true;
-      var summary = document.createElement('summary');
-      var label = document.createElement('span');
-      summary.appendChild(label);
-      sold.appendChild(summary);
-      var body = document.createElement('div');
-      body.className = 'acc__body';
-      var inner = document.createElement('div');
-      inner.className = 'acc__inner seats__grid';
-      soldout.forEach(function (c) {
-        $$('a.btn--buy', c).forEach(function (a) {
+    // カードを各カテゴリへ振り分ける（複数カテゴリの席種は複製して両方に入れる）
+    $$('.seat', root).forEach(function (card) {
+      $$('a.btn--buy', card).forEach(function (a) {
+        if (card.classList.contains('is-soldout')) {
           a.setAttribute('aria-disabled', 'true');
           a.setAttribute('tabindex', '-1');
-        });
-        inner.appendChild(c);
-      });
-      body.appendChild(inner);
-      sold.appendChild(body);
-      frag.appendChild(sold);
-      sold._label = label;
-    }
-
-    root.appendChild(frag);
-
-    var buttons = $$('.filter__btn');
-    function apply(filter) {
-      var soldCount = 0;
-      cards.forEach(function (c) {
-        var cats = (c.dataset.cat || '').split(' ');
-        var show = filter === 'all' || cats.indexOf(filter) !== -1;
-        c.hidden = !show;
-        if (show) {
-          c.classList.add('is-in');
-          if (c.classList.contains('is-soldout')) soldCount++;
         }
       });
-      if (sold) {
-        sold._label.textContent = '完売席種を見る（' + soldCount + '席種）';
-        sold.hidden = soldCount === 0;
-      }
+      (card.dataset.cat || '').split(' ').forEach(function (cat, i) {
+        var g = byId[cat];
+        if (!g) return;
+        g.cards.push(i === 0 ? card : card.cloneNode(true));
+      });
+      card.remove();
+    });
+
+    // 説明文が長いカードは3行で折りたたむ
+    groups.forEach(function (g) {
+      g.cards.forEach(function (card) {
+        var desc = $('.seat__desc', card);
+        if (!desc || desc.textContent.trim().length < 70) return;
+        desc.classList.add('is-clamped');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'seat__toggle';
+        btn.textContent = '詳しく見る';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.addEventListener('click', function () {
+          var open = desc.classList.toggle('is-open');
+          btn.textContent = open ? '閉じる' : '詳しく見る';
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        desc.insertAdjacentElement('afterend', btn);
+      });
+    });
+
+    groups.forEach(function (g) {
+      // 販売中の席種を先に
+      g.cards.sort(function (a, b) {
+        return a.classList.contains('is-soldout') - b.classList.contains('is-soldout');
+      });
+      var open = g.cards.filter(function (c) { return !c.classList.contains('is-soldout'); }).length;
+
+      var box = document.createElement('section');
+      box.className = 'seatgroup';
+      box.id = 'seats-' + g.id;
+      var head = document.createElement('div');
+      head.className = 'seatgroup__head';
+      head.innerHTML = '<h3 class="seatgroup__title"></h3><p class="seatgroup__meta"></p>';
+      $('.seatgroup__title', head).textContent = g.label;
+      $('.seatgroup__meta', head).innerHTML =
+        g.cards.length + '席種' +
+        (open ? '<span class="seatgroup__open">販売中 ' + open + '</span>' : '<span class="seatgroup__closed">すべて予定枚数終了</span>');
+      var grid = document.createElement('div');
+      grid.className = 'seats__grid';
+      g.cards.forEach(function (c) { grid.appendChild(c); });
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'seatgroup__more';
+      more.setAttribute('aria-controls', box.id);
+      more.addEventListener('click', function () {
+        g.expanded = !g.expanded;
+        apply(current);
+        if (!g.expanded) {
+          var top = box.getBoundingClientRect().top + window.scrollY - 100;
+          window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+      });
+      box.appendChild(head);
+      box.appendChild(grid);
+      box.appendChild(more);
+      root.appendChild(box);
+      g.box = box; g.more = more;
+    });
+
+    function preview() {
+      if (window.matchMedia('(min-width: 1100px)').matches) return 3;
+      return 2;
     }
+
+    var current = 'all';
+    function apply(filter) {
+      current = filter;
+      var n = preview();
+      groups.forEach(function (g) {
+        var showGroup = filter === 'all' || filter === g.id;
+        g.box.hidden = !showGroup;
+        if (!showGroup) return;
+        var limit = filter === 'all' && !g.expanded ? n : Infinity;
+        g.cards.forEach(function (c, i) { c.hidden = i >= limit; });
+        var rest = g.cards.length - n;
+        var needMore = filter === 'all' && rest > 0;
+        g.more.hidden = !needMore;
+        g.more.setAttribute('aria-expanded', g.expanded ? 'true' : 'false');
+        g.more.textContent = g.expanded ? '閉じる' : '残り' + rest + '席種を見る';
+      });
+    }
+
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         buttons.forEach(function (b) {
@@ -120,9 +203,12 @@
         apply(btn.dataset.filter);
       });
     });
+    var timer;
+    window.addEventListener('resize', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { apply(current); }, 150);
+    });
     apply('all');
-    // 初期表示ではスクロール表示のアニメーションを残す
-    cards.forEach(function (c) { c.classList.remove('is-in'); });
   })();
 
   /* ------------------------------------------------------------------
