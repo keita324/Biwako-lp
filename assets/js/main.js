@@ -14,98 +14,32 @@
   }
 
   /* ------------------------------------------------------------------
-     背景写真の切り替え
+     写真を流す（途切れないように中身を複製する）
      ------------------------------------------------------------------ */
-  (function slides() {
-    var items = $$('.stage__slide');
-    var dots = $$('.side__dots i');
-    if (items.length < 2) return;
-
-    // 2枚目以降はページ表示後に読み込む
-    window.addEventListener('load', function () {
-      items.forEach(function (el) {
-        var img = $('img', el);
-        if (img && img.dataset.src) { img.src = img.dataset.src; }
+  if (!reduceMotion) {
+    $$('.track').forEach(function (track) {
+      $$('.tile', track).forEach(function (tile) {
+        track.appendChild(tile.cloneNode(true));
       });
     });
-
-    if (reduceMotion) return;
-    var index = 0;
-    setInterval(function () {
-      if (document.hidden) return;
-      var next = (index + 1) % items.length;
-      var nextImg = $('img', items[next]);
-      if (!nextImg || !nextImg.complete || !nextImg.naturalWidth) return;
-
-      var current = items[index];
-      current.classList.add('is-leaving');
-      current.classList.remove('is-active');
-      items[next].classList.add('is-active');
-      setTimeout(function () { current.classList.remove('is-leaving'); }, 2600);
-
-      if (dots.length) {
-        dots[index].classList.remove('is-active');
-        dots[next].classList.add('is-active');
-      }
-      index = next;
-    }, 8000);
-  })();
+    document.documentElement.classList.add('is-marquee');
+  }
 
   /* ------------------------------------------------------------------
-     火の粉（花火の残り火のような光の粒）
+     ヘッダー：スクロールしたら背景をつける
      ------------------------------------------------------------------ */
-  (function embers() {
-    var canvas = $('.stage__embers');
-    if (!canvas || reduceMotion || !canvas.getContext) return;
-    var ctx = canvas.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = 0, h = 0, parts = [], running = true;
-    var colors = ['255,228,170', '255,205,140', '255,244,220', '190,225,255'];
-
-    function resize() {
-      w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.round(Math.min(70, Math.max(26, w / 22)));
-      parts = [];
-      for (var i = 0; i < count; i++) parts.push(make(true));
+  (function header() {
+    var header = $('#header');
+    if (!header) return;
+    var ticking = false;
+    function update() {
+      ticking = false;
+      header.classList.toggle('is-scrolled', window.scrollY > Math.min(window.innerHeight * 0.6, 420));
     }
-    function make(anywhere) {
-      return {
-        x: Math.random() * w,
-        y: anywhere ? Math.random() * h : -10,
-        r: Math.random() * 1.3 + 0.4,
-        vy: Math.random() * 0.35 + 0.12,
-        vx: (Math.random() - 0.5) * 0.18,
-        phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.02 + 0.008,
-        color: colors[(Math.random() * colors.length) | 0]
-      };
-    }
-    function tick() {
-      if (!running) return;
-      ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < parts.length; i++) {
-        var p = parts[i];
-        p.y += p.vy; p.x += p.vx + Math.sin(p.phase) * 0.12; p.phase += p.speed;
-        if (p.y > h + 10) parts[i] = p = make(false);
-        var alpha = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(p.phase * 3));
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(' + p.color + ',' + alpha.toFixed(3) + ')';
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      requestAnimationFrame(tick);
-    }
-    document.addEventListener('visibilitychange', function () {
-      var was = running;
-      running = !document.hidden;
-      if (running && !was) requestAnimationFrame(tick);
-    });
-    var timer;
-    window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(resize, 200); });
-    resize();
-    requestAnimationFrame(tick);
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
   })();
 
   /* ------------------------------------------------------------------
@@ -247,41 +181,19 @@
   })();
 
   /* ------------------------------------------------------------------
-     写真のパララックス
-     ------------------------------------------------------------------ */
-  (function parallax() {
-    var items = $$('.js-parallax');
-    if (!items.length || reduceMotion) return;
-    var ticking = false;
-    function update() {
-      ticking = false;
-      var vh = window.innerHeight;
-      items.forEach(function (el) {
-        var rect = el.getBoundingClientRect();
-        if (rect.bottom < -50 || rect.top > vh + 50) return;
-        var progress = (rect.top + rect.height / 2 - vh / 2) / (vh / 2 + rect.height / 2);
-        var img = $('img', el);
-        if (img) img.style.transform = 'translate3d(0,' + (progress * -9).toFixed(2) + '%,0)';
-      });
-    }
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    update();
-  })();
-
-  /* ------------------------------------------------------------------
      メニュー：現在地の表示と開閉
      ------------------------------------------------------------------ */
   (function nav() {
     var nav = $('#gnav');
     var btn = $('.menu-btn');
+    var header = $('#header');
     if (!nav) return;
     var links = $$('.gnav__list a', nav);
     $$('.gnav__list li', nav).forEach(function (li, i) { li.style.setProperty('--i', i); });
 
     function close() {
       nav.classList.remove('is-open');
+      if (header) header.classList.remove('is-open');
       document.body.classList.remove('is-menu-open');
       if (btn) btn.setAttribute('aria-expanded', 'false');
     }
@@ -289,6 +201,7 @@
       btn.addEventListener('click', function () {
         var open = !nav.classList.contains('is-open');
         nav.classList.toggle('is-open', open);
+        if (header) header.classList.toggle('is-open', open);
         document.body.classList.toggle('is-menu-open', open);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
@@ -310,6 +223,11 @@
     Object.keys(map).forEach(function (id) {
       var sec = document.getElementById(id);
       if (sec) io.observe(sec);
+    });
+    // ページ上端・下端では現在地の表示を外す
+    ['top', 'closing'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) io.observe(el);
     });
   })();
 
