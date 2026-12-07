@@ -311,8 +311,8 @@ summary { cursor: pointer; }
 .hero::before {
   content: "";
   position: absolute; z-index: 2; top: 0; left: 0; right: 0;
-  height: 150px;
-  background: linear-gradient(180deg, rgba(10, 15, 38, .88), rgba(10, 15, 38, 0));
+  height: 210px;
+  background: linear-gradient(180deg, rgba(10, 15, 38, .96) 0, rgba(10, 15, 38, .86) 36%, rgba(10, 15, 38, 0) 100%);
   pointer-events: none;
 }
 
