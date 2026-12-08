@@ -18,13 +18,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="preload" as="image" href="assets/img/photo/hero-1.webp">
+  <link rel="preload" as="image" href="assets/img/photo/blue-1.webp">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 
 <header class="header" id="header">
-  <a class="header__logo" href="#top"><img src="assets/img/logo.png" alt="びわ湖大花火大会 2026" width="708" height="422"></a>
+  <a class="header__logo" href="#top"><img src="assets/img/logo.png" srcset="assets/img/logo.png 1x, assets/img/logo@2x.webp 2x" alt="びわ湖大花火大会 2026" width="708" height="422"></a>
   <nav class="gnav" id="gnav" aria-label="ページ内メニュー">
     <ul class="gnav__list">
       <li><a href="#overview">大会概要</a></li>
@@ -50,13 +50,12 @@
 
 <div class="hero" id="top">
   <div class="hero__bg" aria-hidden="true">
-    <div class="hero__slide is-active"><img src="assets/img/photo/hero-1.webp" alt="" fetchpriority="high"></div>
-    <div class="hero__slide"><img data-src="assets/img/photo/hero-2.webp" alt=""></div>
-    <div class="hero__slide"><img data-src="assets/img/photo/hero-3.webp" alt=""></div>
-    <div class="hero__slide"><img data-src="assets/img/photo/hero-4.webp" alt=""></div>
+    <div class="hero__slide is-active"><img src="assets/img/photo/blue-1.webp" alt="" fetchpriority="high"></div>
+    <div class="hero__slide"><img data-src="assets/img/photo/blue-2.webp" alt=""></div>
+    <div class="hero__slide"><img data-src="assets/img/photo/blue-3.webp" alt=""></div>
   </div>
   <div class="hero__body">
-    <h1 class="hero__logo"><img src="assets/img/logo.png" alt="びわ湖大花火大会 2026" width="708" height="422"></h1>
+    <h1 class="hero__logo"><img src="assets/img/logo.png" srcset="assets/img/logo.png 1x, assets/img/logo@2x.webp 2x" alt="びわ湖大花火大会 2026" width="708" height="422"></h1>
     <div class="hero__info">
       <p class="hero__date"><span class="hero__year">2026年</span><span class="hero__md"><b>8</b>月<b>6</b>日</span><span class="hero__dow">（木）</span></p>
       <p class="hero__time">19:30-20:30予定</p>
@@ -68,8 +67,8 @@
     </div>
   </div>
   <div class="hero__progress" aria-hidden="true">
-    <span class="hero__count"><b>01</b> / 04</span>
-    <span class="hero__bars"><i class="is-active"></i><i></i><i></i><i></i></span>
+    <span class="hero__count"><b>01</b> / 03</span>
+    <span class="hero__bars"><i class="is-active"></i><i></i><i></i></span>
   </div>
 </div>
 
