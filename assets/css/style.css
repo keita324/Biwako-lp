@@ -942,3 +942,8 @@ summary { cursor: pointer; }
   .js .hero__logo, .js .hero__info, .js .hero__cta, .js .hero__progress { opacity: 1; }
   .js .js-reveal { opacity: 1; transform: none; }
 }
+
+/* 写真の注記 */
+.photo-note { margin: 0; font-size: 11px; letter-spacing: .06em; line-height: 1.5; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.photo-note--hero { position: absolute; z-index: 2; left: clamp(16px, 3vw, 48px); bottom: clamp(16px, 2vw, 28px); }
+@media (max-width: 899px) { .photo-note--hero { left: 0; right: 0; text-align: center; bottom: 12px; } }
