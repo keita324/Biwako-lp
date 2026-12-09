@@ -55,6 +55,7 @@
         <p class="hero__date"><span class="hero__year">2026年</span><span class="hero__md"><b>8</b>月<b>6</b>日</span><span class="hero__dow">（木）</span></p>
         <p class="hero__time">19:30-20:30予定</p>
         <p class="hero__venue">滋賀県営大津港沖水面一帯</p>
+        <p class="deadline"><span class="deadline__label">チケット受付締切</span><span class="deadline__date">2026年◯月◯日（◯）◯◯:◯◯</span></p>
       </div>
       <div class="hero__cta">
         <a href="#seat-type" class="cta" id="heroCta">
@@ -72,6 +73,35 @@
     </div>
 
     <main class="main">
+
+      <!-- 会場マップ -->
+      <section class="sec" id="venue-map">
+        <header class="sec__head js-reveal">
+          <p class="sec__en">Venue Map</p>
+          <h2 class="sec__title">会場マップ</h2>
+        </header>
+        <a class="map js-reveal" href="assets/img/map/map2026.pdf" target="_blank" rel="noopener" aria-label="PDF版会場マップを開く">
+          <img src="assets/img/map/map2026.webp" alt="会場マップ" width="1500" height="1060" loading="lazy" decoding="async">
+        </a>
+        <div class="map__caption js-reveal">
+          <a href="assets/img/map/map2026.pdf" target="_blank" rel="noopener" class="btn btn--line">PDF版会場マップを開く</a>
+          <p class="note">※会場マップは随時更新いたします。</p>
+        </div>
+        <div class="submaps">
+          <a class="submap js-reveal" href="assets/img/map/map3_large.webp" target="_blank" rel="noopener">
+            <span class="submap__title">12.柳ヶ崎ヨットハーバー</span>
+            <img src="assets/img/map/map3.webp" alt="柳ヶ崎ヨットハーバー" width="1048" height="758" loading="lazy" decoding="async">
+          </a>
+          <a class="submap js-reveal" href="assets/img/map/map2.webp" target="_blank" rel="noopener">
+            <span class="submap__title">13.なぎさ公園エリア内自由(西側)</span>
+            <img src="assets/img/map/map2.webp" alt="なぎさ公園エリアマップ" width="1477" height="1070" loading="lazy" decoding="async">
+          </a>
+        </div>
+      </section>
+
+      <figure class="photo photo--wide js-parallax" aria-hidden="true">
+        <img src="assets/img/photo/red.webp" alt="" loading="lazy" decoding="async">
+      </figure>
 
       <!-- 席種・お申込み -->
       <section class="sec" id="seat-type">
@@ -476,35 +506,6 @@
         </div>
       </section>
 
-      <!-- 会場マップ -->
-      <section class="sec" id="venue-map">
-        <header class="sec__head js-reveal">
-          <p class="sec__en">Venue Map</p>
-          <h2 class="sec__title">会場マップ</h2>
-        </header>
-        <a class="map js-reveal" href="assets/img/map/map2026.pdf" target="_blank" rel="noopener" aria-label="PDF版会場マップを開く">
-          <img src="assets/img/map/map2026.webp" alt="会場マップ" width="1500" height="1060" loading="lazy" decoding="async">
-        </a>
-        <div class="map__caption js-reveal">
-          <a href="assets/img/map/map2026.pdf" target="_blank" rel="noopener" class="btn btn--line">PDF版会場マップを開く</a>
-          <p class="note">※会場マップは随時更新いたします。</p>
-        </div>
-        <div class="submaps">
-          <a class="submap js-reveal" href="assets/img/map/map3_large.webp" target="_blank" rel="noopener">
-            <span class="submap__title">12.柳ヶ崎ヨットハーバー</span>
-            <img src="assets/img/map/map3.webp" alt="柳ヶ崎ヨットハーバー" width="1048" height="758" loading="lazy" decoding="async">
-          </a>
-          <a class="submap js-reveal" href="assets/img/map/map2.webp" target="_blank" rel="noopener">
-            <span class="submap__title">13.なぎさ公園エリア内自由(西側)</span>
-            <img src="assets/img/map/map2.webp" alt="なぎさ公園エリアマップ" width="1477" height="1070" loading="lazy" decoding="async">
-          </a>
-        </div>
-      </section>
-
-      <figure class="photo photo--wide js-parallax" aria-hidden="true">
-        <img src="assets/img/photo/red.webp" alt="" loading="lazy" decoding="async">
-      </figure>
-
       <!-- 大会概要 -->
       <section class="sec" id="overview">
         <header class="sec__head js-reveal">
@@ -697,10 +698,10 @@
   <nav class="gnav" id="gnav" aria-label="ページ内メニュー">
     <p class="gnav__label" aria-hidden="true">Menu</p>
     <ul class="gnav__list">
+      <li><a href="#venue-map">会場マップ</a></li>
       <li><a href="#seat-type">席種・お申込み</a></li>
       <li><a href="#how-to">申込方法</a></li>
       <li><a href="#sales">販売情報</a></li>
-      <li><a href="#venue-map">会場マップ</a></li>
       <li><a href="#overview">大会概要</a></li>
       <li><a href="#notice">注意事項</a></li>
       <li><a href="#faq">よくあるご質問</a></li>
