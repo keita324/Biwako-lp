@@ -949,7 +949,7 @@ summary { cursor: pointer; }
 @media (max-width: 899px) { .photo-note--hero { left: 0; right: 0; text-align: center; bottom: 12px; } }
 
 /* チケット受付締切 */
-.deadline { display: flex; width: fit-content; max-width: 100%; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 18px 0 0; padding: 8px 16px 8px 8px; border: 1px solid rgba(255, 255, 255, .45); background: rgba(5, 8, 24, .55); line-height: 1.4; }
-.deadline__label { padding: 5px 12px; background: var(--red, #c8102e); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .1em; }
-.deadline__date { font-size: clamp(15px, 1.4vw, 18px); font-weight: 700; letter-spacing: .08em; color: #fff; }
+.deadline { display: flex; width: fit-content; max-width: 100%; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 18px 0 0; padding: 6px 14px 6px 6px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(5, 8, 24, .4); line-height: 1.4; }
+.deadline__label { padding: 4px 10px; opacity: .85; background: var(--red, #c8102e); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .1em; }
+.deadline__date { font-size: clamp(14px, 1.2vw, 16px); font-weight: 600; letter-spacing: .08em; color: rgba(255, 255, 255, .9); }
 @media (max-width: 599px) { .deadline { justify-content: center; padding: 8px 12px; margin-left: auto; margin-right: auto; } }
