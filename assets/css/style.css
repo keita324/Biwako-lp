@@ -1119,3 +1119,8 @@ summary { cursor: pointer; }
   .js .js-reveal { opacity: 1; transform: none; }
   .stage__embers { display: none; }
 }
+
+/* 写真の注記 */
+.photo-note { margin: 0; font-size: 11px; letter-spacing: .06em; line-height: 1.5; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+.photo-note--hero { position: absolute; right: 20px; bottom: 76px; }
+@media (max-width: 899px) { .photo-note--hero { right: 0; left: 0; text-align: center; bottom: 104px; } }
