@@ -198,6 +198,7 @@
     var map = $('#venue-map .map');
     var seatsRoot = $('#seats');
     if (!map || !seatsRoot) return;
+    var canvas = $('.map__canvas', map);
     function cardsFor(key) { return $$('.seat[data-map="' + key + '"]', seatsRoot); }
     function go(el) {
       var top = el.getBoundingClientRect().top + window.scrollY - 110;
@@ -207,32 +208,73 @@
       list.forEach(function (el) { el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash'); });
       setTimeout(function () { list.forEach(function (el) { el.classList.remove('is-flash'); }); }, 2600);
     }
+
+    // 各ブロックに席種名をつける（席種がないブロックは押せないようにする）
     $$('.map__spot', map).forEach(function (spot) {
-      var key = spot.dataset.map;
       var names = [];
-      cardsFor(key).forEach(function (c) {
+      cardsFor(spot.dataset.map).forEach(function (c) {
         $$('.seat__name', c).forEach(function (h) { var s = h.textContent.trim(); if (names.indexOf(s) === -1) names.push(s); });
       });
       if (!names.length) { spot.hidden = true; return; }
       var label = names.join('・');
       $('.map__tip', spot).textContent = label;
       spot.setAttribute('aria-label', label + '（席種の説明へ移動）');
-      spot.addEventListener('click', function (e) {
-        e.preventDefault();
-        var list = cardsFor(key);
-        var cat = (list[0].dataset.cat || '').split(' ')[0];
-        var btn = $('.filter__btn[data-filter="' + cat + '"]');
-        if (btn) btn.click();
-        list.forEach(function (c) {
-          c.hidden = false;
-          c.classList.add('is-in');
-          var d = c.closest('details');
-          if (d) d.open = true;
-        });
-        go(list[0]);
-        flash(list);
-      });
     });
+
+    // 拡大表示：マップを大きく開いて、ブロックを押しやすくする
+    var zoom = document.createElement('div');
+    zoom.className = 'mapzoom';
+    zoom.hidden = true;
+    zoom.setAttribute('role', 'dialog');
+    zoom.setAttribute('aria-modal', 'true');
+    zoom.setAttribute('aria-label', '会場マップ（拡大）');
+    zoom.innerHTML =
+      '<div class="mapzoom__bar"><p class="mapzoom__hint">番号や色のついたブロックを押すと、その席種の説明に移動します。</p>' +
+      '<button type="button" class="mapzoom__close">閉じる</button></div>' +
+      '<div class="mapzoom__scroll"></div>';
+    var zoomCanvas = canvas.cloneNode(true);
+    $('img', zoomCanvas).removeAttribute('loading');
+    $('.mapzoom__scroll', zoom).appendChild(zoomCanvas);
+    document.body.appendChild(zoom);
+    var opener = null;
+    function openZoom() {
+      opener = document.activeElement;
+      zoom.hidden = false;
+      document.documentElement.classList.add('is-mapzoom');
+      $('.mapzoom__close', zoom).focus();
+    }
+    function closeZoom() {
+      zoom.hidden = true;
+      document.documentElement.classList.remove('is-mapzoom');
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+    }
+    $('.mapzoom__close', zoom).addEventListener('click', closeZoom);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !zoom.hidden) closeZoom(); });
+    $$('.map__zoom').forEach(function (b) { b.addEventListener('click', openZoom); });
+    canvas.addEventListener('click', function (e) { if (!e.target.closest('.map__spot')) openZoom(); });
+
+    // ブロックを押したら席種へ（ページ内のマップでも、拡大表示でも）
+    document.addEventListener('click', function (e) {
+      var spot = e.target.closest && e.target.closest('.map__spot');
+      if (!spot) return;
+      e.preventDefault();
+      var list = cardsFor(spot.dataset.map);
+      if (!list.length) return;
+      if (!zoom.hidden) closeZoom();
+      var cat = (list[0].dataset.cat || '').split(' ')[0];
+      var btn = $('.filter__btn[data-filter="' + cat + '"]');
+      if (btn) btn.click();
+      list.forEach(function (c) {
+        c.hidden = false;
+        c.classList.add('is-in');
+        var d = c.closest('details');
+        if (d) d.open = true;
+      });
+      go(list[0]);
+      flash(list);
+    });
+
+    // 席種の「マップ」を押したらマップへ
     $$('.seat__map', seatsRoot).forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();

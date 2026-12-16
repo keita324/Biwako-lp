@@ -18,8 +18,8 @@
   --rose: #e8506e;
 
   --ff-mincho: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
-  --ff-gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
-  --ff-latin: "Cormorant Garamond", "Zen Old Mincho", serif;
+  --ff-gothic: var(--ff-mincho);
+  --ff-latin: var(--ff-mincho);
 
   --col: 620px;
   --nav: 340px;
@@ -218,7 +218,7 @@ summary { cursor: pointer; }
   position: absolute; left: 50%; bottom: 20px;
   transform: translateX(-50%);
   font-family: var(--ff-latin);
-  font-style: italic;
+  font-style: normal;
   font-size: 14px;
   letter-spacing: .14em;
   line-height: 1;
@@ -378,7 +378,7 @@ summary { cursor: pointer; }
 .sec__head { margin-bottom: 36px; }
 .sec__en {
   font-family: var(--ff-latin);
-  font-style: italic;
+  font-style: normal;
   font-weight: 500;
   font-size: 19px;
   letter-spacing: .08em;
@@ -856,7 +856,7 @@ summary { cursor: pointer; }
 }
 .gnav__label {
   font-family: var(--ff-latin);
-  font-style: italic;
+  font-style: normal;
   font-size: 18px;
   letter-spacing: .1em;
   line-height: 1;
@@ -917,7 +917,7 @@ summary { cursor: pointer; }
 .gnav__cta-en {
   display: block;
   font-family: var(--ff-latin);
-  font-style: italic;
+  font-style: normal;
   font-size: 16px; letter-spacing: .12em; line-height: 1;
   color: var(--gold);
 }
@@ -993,7 +993,7 @@ summary { cursor: pointer; }
   .menu-btn[aria-expanded="true"] .menu-btn__bars i:first-child { top: 4px; transform: rotate(30deg); }
   .menu-btn[aria-expanded="true"] .menu-btn__bars i:last-child { top: 4px; transform: rotate(-30deg); }
   .menu-btn__label {
-    font-family: var(--ff-latin); font-style: italic;
+    font-family: var(--ff-latin); font-style: normal;
     font-size: 13px; letter-spacing: .06em; line-height: 1;
   }
 
@@ -1183,3 +1183,39 @@ summary { cursor: pointer; }
   .map__hint-sp { display: block; font-weight: 500; }
   .seatgroup__title { font-size: 20px; letter-spacing: .08em; }
 }
+
+/* マップを大きく：拡大表示と、押しやすい大きさ */
+.map__zoom {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 26px; border-radius: 4px;
+  background: #171a2b; color: #fff; font-size: 16px; font-weight: 700; letter-spacing: .1em;
+}
+.map__zoom::before { content: ""; width: 16px; height: 16px; border: 2px solid currentColor; border-radius: 50%; box-shadow: 5px 5px 0 -3px currentColor; }
+.map__zoom:hover { background: #2a2f4a; }
+.map__zoom--over { position: absolute; right: 12px; bottom: 12px; z-index: 3; min-height: 44px; padding: 0 18px; font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25); }
+
+.is-mapzoom, .is-mapzoom body { overflow: hidden; }
+.mapzoom { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: rgba(10, 12, 24, .94); }
+.mapzoom[hidden] { display: none; }
+.mapzoom__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px clamp(14px, 3vw, 32px); color: #fff; }
+.mapzoom__hint { font-size: 15px; font-weight: 700; line-height: 1.6; }
+.mapzoom__close { flex: none; min-height: 46px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 4px; color: #fff; font-size: 15px; font-weight: 700; letter-spacing: .1em; }
+.mapzoom__close:hover { background: rgba(255, 255, 255, .12); }
+.mapzoom__scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; padding: 0 clamp(14px, 3vw, 32px) 24px; }
+.mapzoom .map__canvas { width: max(100%, 1500px); max-width: none; margin: 0 auto; background: #fff; border-radius: 4px; }
+@media (min-width: 1100px) { .mapzoom .map__canvas { width: min(1500px, calc((100vh - 110px) * 1.415)); min-width: 1000px; } }
+@media (max-width: 799px) {
+  .map__canvas { width: 1100px; }
+  .mapzoom__hint { font-size: 13px; }
+  .mapzoom .map__canvas { width: 1500px; }
+}
+.map .map__canvas { cursor: zoom-in; }
+.map .map__spot { cursor: pointer; }
+@media (min-width: 1024px) {
+  #venue-map .sec__body { grid-template-columns: minmax(0, 1fr); }
+  #venue-map .map { grid-row: auto; }
+  #venue-map .map__caption { grid-column: auto; grid-row: auto; align-self: start; }
+  #venue-map .submaps { grid-template-columns: 1fr 1fr; }
+}
+.seat a.seat__map { white-space: nowrap; }
+@media (max-width: 599px) { .seat__map::after { content: none; } }
