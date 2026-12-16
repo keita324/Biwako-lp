@@ -192,6 +192,62 @@
   })();
 
   /* ------------------------------------------------------------------
+     マップと席種をつなぐ：ブロックを押すと席種へ、席種の「マップ」を押すとマップへ
+     ------------------------------------------------------------------ */
+  (function mapLink() {
+    var map = $('#venue-map .map');
+    var seatsRoot = $('#seats');
+    if (!map || !seatsRoot) return;
+    function cardsFor(key) { return $$('.seat[data-map="' + key + '"]', seatsRoot); }
+    function go(el) {
+      var top = el.getBoundingClientRect().top + window.scrollY - 110;
+      window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    function flash(list) {
+      list.forEach(function (el) { el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash'); });
+      setTimeout(function () { list.forEach(function (el) { el.classList.remove('is-flash'); }); }, 2600);
+    }
+    $$('.map__spot', map).forEach(function (spot) {
+      var key = spot.dataset.map;
+      var names = [];
+      cardsFor(key).forEach(function (c) {
+        $$('.seat__name', c).forEach(function (h) { var s = h.textContent.trim(); if (names.indexOf(s) === -1) names.push(s); });
+      });
+      if (!names.length) { spot.hidden = true; return; }
+      var label = names.join('・');
+      $('.map__tip', spot).textContent = label;
+      spot.setAttribute('aria-label', label + '（席種の説明へ移動）');
+      spot.addEventListener('click', function (e) {
+        e.preventDefault();
+        var list = cardsFor(key);
+        var cat = (list[0].dataset.cat || '').split(' ')[0];
+        var btn = $('.filter__btn[data-filter="' + cat + '"]');
+        if (btn) btn.click();
+        list.forEach(function (c) {
+          c.hidden = false;
+          c.classList.add('is-in');
+          var d = c.closest('details');
+          if (d) d.open = true;
+        });
+        go(list[0]);
+        flash(list);
+      });
+    });
+    $$('.seat__map', seatsRoot).forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        go(map);
+        var spots = $$('.map__spot[data-map="' + a.dataset.map + '"]', map);
+        // スマホでマップを横にスクロールしているときは、その場所が見えるように寄せる
+        if (spots.length && map.scrollWidth > map.clientWidth) {
+          map.scrollLeft = spots[0].offsetLeft - map.clientWidth / 2 + spots[0].offsetWidth / 2;
+        }
+        flash(spots);
+      });
+    });
+  })();
+
+  /* ------------------------------------------------------------------
      開閉（details）のアニメーション
      ------------------------------------------------------------------ */
   $$('details.acc').forEach(function (d) {

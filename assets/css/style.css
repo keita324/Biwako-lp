@@ -1130,3 +1130,56 @@ summary { cursor: pointer; }
 .deadline__label { padding: 4px 10px; opacity: .85; background: linear-gradient(135deg, #e9cf8f, #b88a3e); color: #1a1408; font-size: 12px; font-weight: 700; letter-spacing: .1em; }
 .deadline__date { font-size: clamp(14px, 1.2vw, 16px); font-weight: 600; letter-spacing: .08em; color: rgba(255, 255, 255, .9); }
 @media (max-width: 599px) { .deadline { justify-content: center; padding: 8px 12px; margin-left: auto; margin-right: auto; } }
+
+/* --------------------------------------------------------------------------
+   マップと席種をつなぐ（番号・色をマップの凡例にそろえる）
+   -------------------------------------------------------------------------- */
+:root { --map-isu: #c6ede0; --map-isu-line: #4fae8b; --map-special: #f2bbdb; --map-special-line: #d0679f; --map-free: #acdbf9; --map-free-line: #4c9fd6; }
+.map__canvas { position: relative; }
+.map__hint-sp { display: none; }
+.map:hover img { transform: none; }
+.map__spots { position: absolute; inset: 0; }
+.map__spot { position: absolute; display: block; border: 2px solid transparent; border-radius: 4px; transition: border-color .2s, background-color .2s; }
+.map__spot:hover, .map__spot:focus-visible { border-color: var(--red); background: rgba(204, 0, 51, .12); outline: none; }
+.map__spot.is-flash { animation: spotflash 2.4s ease-out; }
+@keyframes spotflash {
+  0%, 30%, 60% { border-color: var(--red); background: rgba(204, 0, 51, .28); }
+  15%, 45%, 100% { border-color: transparent; background: transparent; }
+}
+.map__tip {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  width: max-content; max-width: 260px; padding: 6px 10px; border-radius: 4px;
+  background: #171a2b; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 2;
+}
+.map__spot:hover .map__tip, .map__spot:focus-visible .map__tip { opacity: 1; }
+@media (hover: none) { .map__tip { display: none; } }
+.map__hint { width: 100%; font-size: 14px; font-weight: 700; line-height: 1.7; color: var(--ink); }
+
+.filter__btn { display: inline-flex; align-items: center; gap: 8px; }
+.filter__swatch { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+.filter__swatch--isu, .seat__map--isu { background: var(--map-isu); border: 1px solid var(--map-isu-line); }
+.filter__swatch--special, .seat__map--special { background: var(--map-special); border: 1px solid var(--map-special-line); }
+.filter__swatch--free, .seat__map--free { background: var(--map-free); border: 1px solid var(--map-free-line); }
+#seats-isu .seatgroup__title::before, #seats-special .seatgroup__title::before, #seats-free .seatgroup__title::before {
+  content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .5em; border-radius: 3px; vertical-align: .02em;
+}
+#seats-isu .seatgroup__title::before { background: var(--map-isu); border: 1px solid var(--map-isu-line); }
+#seats-special .seatgroup__title::before { background: var(--map-special); border: 1px solid var(--map-special-line); }
+#seats-free .seatgroup__title::before { background: var(--map-free); border: 1px solid var(--map-free-line); }
+
+.seat a.seat__map {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 8px 8px 0; padding: 3px 10px 3px 8px; border-radius: 4px;
+  color: #171a2b; font-size: 13px; font-weight: 700; line-height: 1.5; text-decoration: none; vertical-align: middle;
+}
+.seat__map-no { font-size: 15px; letter-spacing: .04em; }
+.seat__map::after { content: "で場所を見る"; font-size: 12px; font-weight: 500; }
+.seat a.seat__map:hover { text-decoration: underline; }
+.seat.is-flash { animation: seatflash 2.4s ease-out; }
+@keyframes seatflash { 0%, 40% { box-shadow: 0 0 0 4px #e0335a; } 100% { box-shadow: 0 0 0 4px rgba(224, 51, 90, 0); } }
+@media (max-width: 799px) {
+  .map { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .map__canvas { width: 900px; }
+  .map__hint-sp { display: block; font-weight: 500; }
+  .seatgroup__title { font-size: 20px; letter-spacing: .08em; }
+}

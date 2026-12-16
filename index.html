@@ -80,10 +80,34 @@
           <p class="sec__en">Venue Map</p>
           <h2 class="sec__title">会場マップ</h2>
         </header>
-        <a class="map js-reveal" href="assets/img/map/map2026.pdf" target="_blank" rel="noopener" aria-label="PDF版会場マップを開く">
+        <div class="map js-reveal">
+          <div class="map__canvas">
           <img src="assets/img/map/map2026.webp" alt="会場マップ" width="1500" height="1060" loading="lazy" decoding="async">
-        </a>
+          <div class="map__spots">
+            <a class="map__spot" href="#seat-type" data-map="1" style="left:7.33%;top:38.68%;width:2.40%;height:3.02%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="2" style="left:9.67%;top:35.09%;width:6.73%;height:2.92%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="3" style="left:12.40%;top:39.06%;width:1.73%;height:2.55%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="8" style="left:14.13%;top:39.06%;width:1.87%;height:2.55%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="4" style="left:17.47%;top:34.91%;width:3.33%;height:3.40%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="9" style="left:18.53%;top:40.94%;width:5.33%;height:5.66%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="7" style="left:25.87%;top:48.30%;width:6.40%;height:2.36%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="10" style="left:42.27%;top:34.53%;width:3.73%;height:3.77%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="11" style="left:45.87%;top:38.11%;width:2.93%;height:1.98%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="5" style="left:48.80%;top:36.42%;width:3.87%;height:1.98%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="6" style="left:52.67%;top:36.04%;width:6.40%;height:2.17%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="12" style="left:10.67%;top:22.26%;width:9.47%;height:6.23%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="13" style="left:67.60%;top:32.64%;width:4.27%;height:10.19%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="13" style="left:80.27%;top:32.08%;width:7.47%;height:2.26%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="14" style="left:88.13%;top:32.08%;width:9.60%;height:2.26%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="AH" style="left:20.87%;top:38.21%;width:23.27%;height:2.64%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="AH" style="left:48.80%;top:38.30%;width:10.93%;height:5.09%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="KANA" style="left:25.07%;top:40.85%;width:19.07%;height:2.92%"><span class="map__tip"></span></a>
+            <a class="map__spot" href="#seat-type" data-map="KANA" style="left:25.07%;top:44.25%;width:14.40%;height:2.26%"><span class="map__tip"></span></a>
+          </div>
+          </div>
+        </div>
         <div class="map__caption js-reveal">
+          <p class="map__hint">番号や色のついたブロックを押すと、その席種の説明に移動します。<span class="map__hint-sp">マップは横にスクロールできます。</span></p>
           <a href="assets/img/map/map2026.pdf" target="_blank" rel="noopener" class="btn btn--line">PDF版会場マップを開く</a>
           <p class="note">※会場マップは随時更新いたします。</p>
         </div>
@@ -110,10 +134,9 @@
 
         <div class="filter js-reveal" role="group" aria-label="席種の絞り込み">
           <button type="button" class="filter__btn is-active" data-filter="all" aria-pressed="true">すべて</button>
-          <button type="button" class="filter__btn" data-filter="free" aria-pressed="false">自由エリア</button>
-          <button type="button" class="filter__btn" data-filter="chair" aria-pressed="false">イス・指定席</button>
-          <button type="button" class="filter__btn" data-filter="pair" aria-pressed="false">ペア席</button>
-          <button type="button" class="filter__btn" data-filter="group" aria-pressed="false">グループ席</button>
+          <button type="button" class="filter__btn" data-filter="isu" aria-pressed="false"><span class="filter__swatch filter__swatch--isu" aria-hidden="true"></span>湖岸エリア椅子席/イス席</button>
+          <button type="button" class="filter__btn" data-filter="special" aria-pressed="false"><span class="filter__swatch filter__swatch--special" aria-hidden="true"></span>特別席</button>
+          <button type="button" class="filter__btn" data-filter="free" aria-pressed="false"><span class="filter__swatch filter__swatch--free" aria-hidden="true"></span>自由席</button>
         </div>
 
         <!--
@@ -121,9 +144,10 @@
           完売カードは自動で「完売席種を見る」にまとめられ、購入ボタンが押せなくなります。
         -->
         <div class="seats" id="seats">
-          <article class="seat is-soldout js-reveal" data-cat="free">
+          <article class="seat is-soldout js-reveal" data-cat="free" data-map="13">
             <figure class="seat__img"><img src="assets/img/seats/seat-biwako.webp" alt="なぎさ公園エリア内自由（西側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--free" href="#venue-map" data-map="13"><span class="seat__map-label">マップ</span><span class="seat__map-no">13</span></a>
               <p class="seat__area">なぎさ公園エリア内自由（西側）</p>
               <h3 class="seat__name">ファストパス入場券</h3>
               <p class="seat__price"><span class="seat__num">6,000</span>円<small>(税込)</small></p>
@@ -132,9 +156,10 @@
             <a class="seat__more" href="https://ssw.web.docomo.ne.jp/ticket/biwako-fireworks/nagisa/" target="_blank" rel="noopener">エリア詳細・注意事項を見る</a>
             <div class="seat__desc"><p>場所取りの心配なし。混雑を避けて、入場したい方向け。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="free">
+          <article class="seat is-soldout js-reveal" data-cat="free" data-map="13">
             <figure class="seat__img"><img src="assets/img/seats/seat-biwako.webp" alt="なぎさ公園エリア内自由（西側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--free" href="#venue-map" data-map="13"><span class="seat__map-label">マップ</span><span class="seat__map-no">13</span></a>
               <span class="seat__ribbon">おすすめ!</span>
               <p class="seat__area">なぎさ公園エリア内自由（西側）</p>
               <h3 class="seat__name">一般エリア入場券</h3>
@@ -144,9 +169,10 @@
             <a class="seat__more" href="https://ssw.web.docomo.ne.jp/ticket/biwako-fireworks/nagisa/" target="_blank" rel="noopener">エリア詳細・注意事項を見る</a>
             <div class="seat__desc"><p>家族・グループでワイワイ花火を楽しめます。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="free">
+          <article class="seat is-soldout js-reveal" data-cat="free" data-map="13">
             <figure class="seat__img"><img src="assets/img/seats/seat-biwako.webp" alt="なぎさ公園エリア内自由（西側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--free" href="#venue-map" data-map="13"><span class="seat__map-label">マップ</span><span class="seat__map-no">13</span></a>
               <p class="seat__area">なぎさ公園エリア内自由（西側）</p>
               <h3 class="seat__name">車椅子＆同伴者エリア入場券</h3>
               <p class="seat__price"><span class="seat__num">13,200</span>円<small>(税込)</small></p>
@@ -155,9 +181,10 @@
             <a class="seat__more" href="https://ssw.web.docomo.ne.jp/ticket/biwako-fireworks/nagisa/" target="_blank" rel="noopener">エリア詳細・注意事項を見る</a>
             <div class="seat__desc"><p>専用入場口あり。介助者の方と一緒に、安心して観覧いただけます。</p><p class="seat__note">※車椅子利用者1名＋同伴者1名までご来場可能。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="free">
+          <article class="seat is-soldout js-reveal" data-cat="free" data-map="14">
             <figure class="seat__img"><img src="assets/img/seats/nagisa_higashi.webp" alt="なぎさ公園エリア内自由（東側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--free" href="#venue-map" data-map="14"><span class="seat__map-label">マップ</span><span class="seat__map-no">14</span></a>
               <p class="seat__area">なぎさ公園エリア内自由（東側）</p>
               <h3 class="seat__name">入場券</h3>
               <p class="seat__price"><span class="seat__num">5,000</span>円<small>(税込)</small></p>
@@ -165,9 +192,10 @@
             <div class="seat__actions"><a class="btn btn--buy" href="https://www.kkday.com/product/580095?cid=19263&ud1=officialsite" target="_blank" rel="noopener">電子チケット(外部サイトへ遷移)</a></div>
             <div class="seat__desc"><ul class="seat__list"><li>早めに入場できるファストパス付きプランも販売。</li><li>観覧エリア内は自由席です。当日配布するレジャーシート内でご観覧ください。</li><li>他のお客様の視界を妨げる可能性があるため、椅子やレジャーシート等のお持ち込み並びに場所取りはご遠慮ください。</li><li>KKdayでの販売となります。</li></ul></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="group">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="12">
             <figure class="seat__img"><img src="assets/img/seats/yacht_masu.webp" alt="なぎさ公園エリア内自由（西側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="12"><span class="seat__map-label">マップ</span><span class="seat__map-no">12</span></a>
               <p class="seat__area">柳ヶ崎ヨットハーバー</p>
               <h3 class="seat__name">普通 枡席</h3>
               <p class="seat__price"><span class="seat__num">40,000</span>円<small>(税込)</small></p>
@@ -175,9 +203,10 @@
             <div class="seat__actions"><a class="btn btn--buy" href="https://www.kkday.com/product/580096?cid=19263&ud1=officialsite&ud2=standardboxseat" target="_blank" rel="noopener">ご購入はこちら(外部サイトへ遷移)</a></div>
             <div class="seat__desc"><ul class="seat__list"><li>2026年度新設の新エリアとなります。</li><li>レジャーシート上で最大6名様まで花火をお楽しみいただけます。</li><li>他のお客様の視界を妨げる可能性があるため、椅子のお持ち込みはご遠慮ください。</li></ul><p class="seat__note">※KKdayでの販売となります。</p><p class="seat__note">※前方4列目までのお席をお楽しみいただけるプレミアム枡席プラン(48,000円)も用意しております。</p><p class="seat__note">※枡席は二つのエリアを用意しておりますので画像とは異なる場所になる可能性がございます。</p><p class="seat__note">※リセール対象外です。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="12">
             <figure class="seat__img"><img src="assets/img/seats/yacht_table.webp" alt="なぎさ公園エリア内自由（西側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="12"><span class="seat__map-label">マップ</span><span class="seat__map-no">12</span></a>
               <p class="seat__area">柳ヶ崎ヨットハーバー</p>
               <h3 class="seat__name">イス見切席</h3>
               <p class="seat__price"><span class="seat__num">5,000</span>円<small>(税込)</small></p>
@@ -185,9 +214,10 @@
             <div class="seat__actions"><a class="btn btn--buy" href="https://www.kkday.com/product/580096?cid=19263&ud1=officialsite&ud2=chairseat" target="_blank" rel="noopener">ご購入はこちら(外部サイトへ遷移)</a></div>
             <div class="seat__desc"><ul class="seat__list"><li>2026年度新設の新エリアとなります。</li><li>椅子に座って花火をお楽しみいただけます。</li><li>右方向にマンションがあり一部花火が見えにくい場合があります。予めご了承ください。</li></ul><p class="seat__note">※KKdayでの販売となります。</p><p class="seat__note">※イス席は駐車場屋上と地上で複数のエリアを用意しておりますので画像とは異なる場所になる可能性がございます。</p><p class="seat__note">※リセール対象外です。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="group">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="12">
             <figure class="seat__img"><img src="assets/img/seats/yacht_table.webp" alt="なぎさ公園エリア内自由（西側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="12"><span class="seat__map-label">マップ</span><span class="seat__map-no">12</span></a>
               <p class="seat__area">柳ヶ崎ヨットハーバー</p>
               <h3 class="seat__name">テーブル 見切席</h3>
               <p class="seat__price"><span class="seat__num">30,000</span>円<small>(税込)</small></p>
@@ -195,108 +225,120 @@
             <div class="seat__actions"><a class="btn btn--buy" href="https://www.kkday.com/product/580096?cid=19263&ud1=officialsite&ud2=chairseat" target="_blank" rel="noopener">ご購入はこちら(外部サイトへ遷移)</a></div>
             <div class="seat__desc"><ul class="seat__list"><li>びわ湖大花火大会の新エリア、駐車場の屋上の最前列から花火を観覧することができます。</li><li>右方向にマンションがあり一部花火が見えにくい場合があります。予めご了承ください。</li><li>最大6名様までご利用することが可能です。</li></ul><p class="seat__note">※KKdayでの販売となります。</p><p class="seat__note">※リセール対象外です。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="group">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="3">
             <figure class="seat__img"><img src="assets/img/seats/seat-shogi.webp" alt="５名床几席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="3"><span class="seat__map-label">マップ</span><span class="seat__map-no">3</span></a>
               <h3 class="seat__name">５名床几席</h3>
               <p class="seat__price"><span class="seat__num">70,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">残り1席！ご購入はこちら</a></div>
             <div class="seat__desc"><p>小高いゆったりとした芝生スペースに風情のある寛ぎの床几席を設置飲み放題付きシートとなっております。</p><p>表記の価格は、5名1組の価格となっております。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="4">
             <figure class="seat__img"><img src="assets/img/seats/seat-premium.webp" alt="プレミアＡ席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="4"><span class="seat__map-label">マップ</span><span class="seat__map-no">4</span></a>
               <h3 class="seat__name">プレミアＡ席</h3>
               <p class="seat__price"><span class="seat__num">10,500</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>琵琶湖岸エリアの2列目をプレミアA席として販売！(エリア限定)</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="pair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="2">
             <figure class="seat__img"><img src="assets/img/seats/seat-couple.webp" alt="カップル席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="2"><span class="seat__map-label">マップ</span><span class="seat__map-no">2</span></a>
               <h3 class="seat__name">カップル席</h3>
               <p class="seat__price"><span class="seat__num">28,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>マリーナ付近湖岸エリアの前3列をペア席として販売！</p><p class="seat__note">※表記の価格は、ペア1組の価格となっております。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="pair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="10">
             <figure class="seat__img"><img src="assets/img/seats/seat-madika2.webp" alt="マヂかシート" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="10"><span class="seat__map-label">マップ</span><span class="seat__map-no">10</span></a>
               <h3 class="seat__name">マヂかシート</h3>
               <p class="seat__price"><span class="seat__num">112,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>打上位置より最短！びわ湖にせり出した桟橋から"間近"で大パノラマの花火を体験ください。</p><ul class="seat__list"><li>ペア席でゆったりご観賞。</li><li>リクライニングシートでゆったり</li><li>専用トイレ付</li></ul><p class="seat__note">※表記の価格は、ペア1組の価格となっております。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="4">
             <figure class="seat__img"><img src="assets/img/seats/seat-premium.webp" alt="プレミアＳ席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="4"><span class="seat__map-label">マップ</span><span class="seat__map-no">4</span></a>
               <h3 class="seat__name">プレミアＳ席</h3>
               <p class="seat__price"><span class="seat__num">12,500</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>琵琶湖岸エリアの最前列をプレミアS席として販売！(エリア限定)</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="isu" data-map="KANA">
             <figure class="seat__img"><img src="assets/img/seats/seat-hiragana.webp" alt="イス席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--isu" href="#venue-map" data-map="KANA"><span class="seat__map-label">マップ</span><span class="seat__map-no">あ〜さ</span></a>
               <h3 class="seat__name">イス席</h3>
               <p class="seat__price"><span class="seat__num">7,500</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>ゆったり椅子に座ってご観覧。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="group">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="5">
             <figure class="seat__img"><img src="assets/img/seats/seat-sajiki.webp" alt="６名用桟敷席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="5"><span class="seat__map-label">マップ</span><span class="seat__map-no">5</span></a>
               <h3 class="seat__name">６名用桟敷席</h3>
               <p class="seat__price"><span class="seat__num">48,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>グループでのご観覧に最適！</p><p class="seat__note">※クッションや座布団をご持参いただくと快適にご観覧いただけます。</p><p class="seat__note">※表記の価格は、枡毎の価格となっております。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="pair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="5">
             <figure class="seat__img"><img src="assets/img/seats/seat-sajiki.webp" alt="２名用桟敷席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="5"><span class="seat__map-label">マップ</span><span class="seat__map-no">5</span></a>
               <h3 class="seat__name">２名用桟敷席</h3>
               <p class="seat__price"><span class="seat__num">26,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>グループでのご観覧に最適！</p><p class="seat__note">※クッションや座布団をご持参いただくと快適にご観覧いただけます。</p><p class="seat__note">※表記の価格は、枡毎の価格となっております。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="6">
             <figure class="seat__img"><img src="assets/img/seats/seat-camera_sitei.webp" alt="カメラ指定席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="6"><span class="seat__map-label">マップ</span><span class="seat__map-no">6</span></a>
               <h3 class="seat__name">カメラ指定席</h3>
               <p class="seat__price"><span class="seat__num">18,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>ゆったりしたスペースで、カメラで撮影しながらご観賞。</p><p class="seat__note">※幅・奥行共に約1ｍ。</p><p class="seat__note">※1席1名用指定席となり、複数人での利用不可です。パイプ椅子を1席準備します。</p><p class="seat__note">※隣同士譲り合って、撮影をしてください。</p><p class="seat__note">※カメラやその他機器の盗難や破損等について、実行委員会では責任を負えませんので、管理には十分注意をしてください。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="1">
             <figure class="seat__img"><img src="assets/img/seats/seat-executive.webp" alt="エグゼクティブシート" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="1"><span class="seat__map-label">マップ</span><span class="seat__map-no">1</span></a>
               <h3 class="seat__name">エグゼクティブシート</h3>
               <p class="seat__price"><span class="seat__num">29,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>リクライニングチェアでゆったり観覧！</p><p>エリア専用トイレ設置・飲み放題付きシートとなっております。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="isu" data-map="AH">
             <figure class="seat__img"><img src="assets/img/seats/seat-kohan.webp" alt="湖岸エリア椅子席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--isu" href="#venue-map" data-map="AH"><span class="seat__map-label">マップ</span><span class="seat__map-no">A〜H</span></a>
               <h3 class="seat__name">湖岸エリア椅子席</h3>
               <p class="seat__price"><span class="seat__num">8,500</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>ゆったり椅子に座ってご観覧</p><p class="seat__note">※イス席の中で、より湖畔に近いエリアとなっております。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="free">
+          <article class="seat is-soldout js-reveal" data-cat="free" data-map="13">
             <figure class="seat__img"><img src="assets/img/seats/seat-biwako.webp" alt="なぎさ公園エリア内自由（西側）" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--free" href="#venue-map" data-map="13"><span class="seat__map-label">マップ</span><span class="seat__map-no">13</span></a>
               <p class="seat__area">なぎさ公園エリア内自由（西側）</p>
               <h3 class="seat__name">カメラエリア入場券</h3>
               <p class="seat__price"><span class="seat__num">15,400</span>円<small>(税込)</small></p>
@@ -305,45 +347,50 @@
             <a class="seat__more" href="https://ssw.web.docomo.ne.jp/ticket/biwako-fireworks/nagisa/" target="_blank" rel="noopener">エリア詳細・注意事項を見る</a>
             <div class="seat__desc"><p>三脚使用OK。花火を“作品”として残したい方向けの人気撮影エリア。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="isu" data-map="AH">
             <figure class="seat__img"><img src="assets/img/seats/pompompurin.webp" alt="ポムポムプリンオリジナル特典つきイス席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--isu" href="#venue-map" data-map="AH"><span class="seat__map-label">マップ</span><span class="seat__map-no">G・H</span></a>
               <h3 class="seat__name">ポムポムプリンオリジナル特典つきイス席</h3>
               <p class="seat__price"><span class="seat__num">9,100</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>びわ湖大花火大会限定のポムポムプリン特典付きイス席。</p><p>花火を間近で楽しめるG・Hエリアを確約！さらに限定のオリジナル特典もご用意！</p><p class="seat__note">※購入者特典</p><p>①必ずもらえる「ポムポムプリンフォンタブ」※限定絵柄使用</p><p>②数量限定コラボ食品「彦根でみつけた ポムポムプリンのイイプリン」割引券</p><p>イスに座って特典も楽しみながら、ゆったりご覧ください。</p><p class="seat__note">※特典②の割引券・商品は数量限定。割引券配布後も引換時に在庫がない場合もあります。ご了承ください。</p><p class="seat__note">※特典内容は予告なく変更される場合があります。</p><p class="seat__note">※変更によるキャンセル・返金はできません。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="pair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="8">
             <figure class="seat__img"><img src="assets/img/seats/seat-lovelove.webp" alt="シガリズムラブラブシート" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="8"><span class="seat__map-label">マップ</span><span class="seat__map-no">8</span></a>
               <h3 class="seat__name">シガリズムラブラブシート</h3>
               <p class="seat__price"><span class="seat__num">52,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://www.biwako-visitors.jp/shigarhythm-activity/detail/?id=1206310" target="_blank" rel="noopener">ご購入はこちら(外部サイトへ遷移)</a></div>
             <div class="seat__desc"><p class="seat__note">※一般発売より販売</p><p>【リセール対象外】</p><p>一番人気エリアの大津港ターミナルにてペアでゆったりと鑑賞</p><p>飲料（アルコール含む）飲み放題付</p><p class="seat__note">※表記の価格は、ペア1組の価格となっております。</p><p class="seat__note">※滋賀・びわ湖観光情報サイト内での販売となります</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="pair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="11">
             <figure class="seat__img"><img src="assets/img/seats/seat-luxury.webp" alt="ラグジュアリーシート" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="11"><span class="seat__map-label">マップ</span><span class="seat__map-no">11</span></a>
               <h3 class="seat__name">ラグジュアリーシート</h3>
               <p class="seat__price"><span class="seat__num">115,000</span>円</p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://tixplus.jp/feature/biwakohanabi_2026_luxury/" target="_blank" rel="noopener">ご購入はこちら(外部サイトへ遷移)</a></div>
             <div class="seat__desc"><p>打上位置が目の前に！</p><p>「マヂか！シート」後方に近接する好立地エリアで、ラグジュアリーにビールを堪能しながら、大パノラマの花火を体感いただけるペアチケットです。</p><ul class="seat__list"><li>ペア席（2名様分）の料金となります。</li><li>ビールのご提供がございます。（数量限定・規定量に達し次第終了）</li></ul><p>■販売期間</p><p>2026年6月13日(土)10:00～8月6日(木)11:59</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="7">
             <figure class="seat__img"><img src="assets/img/seats/seat-a-qus.webp" alt="アーカス席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="7"><span class="seat__map-label">マップ</span><span class="seat__map-no">7</span></a>
               <h3 class="seat__name">2Fテラス眺望席</h3>
               <p class="seat__price"><span class="seat__num">16,000</span>円<small>(税込)</small></p>
             </div>
             <div class="seat__actions"><a class="btn btn--buy" href="https://dticket.docomo.ne.jp/event/venue/260806BWHS13">ご購入はこちら</a></div>
             <div class="seat__desc"><p>①眺望が良い２階テラス(施設名：アーカス)からスケール大きく花火をご覧いただけるプランです。</p><p>②和菓子は、叶匠寿庵「和菓子」と「お茶」を添え提供いたします。会場でお召し上がりいただけるようセットいたします。お持ち帰りでお土産としてもご利用可能です。(常温保存可能)</p><p>③このエリアの運営はJTBが行います。</p></div>
           </article>
-          <article class="seat is-soldout js-reveal" data-cat="chair pair">
+          <article class="seat is-soldout js-reveal" data-cat="special" data-map="9">
             <figure class="seat__img"><img src="assets/img/seats/seat-jtb2.webp" alt="台船正面席" loading="lazy" decoding="async"><figcaption class="seat__state">予定枚数終了</figcaption></figure>
             <div class="seat__head">
+    <a class="seat__map seat__map--special" href="#venue-map" data-map="9"><span class="seat__map-label">マップ</span><span class="seat__map-no">9</span></a>
               <h3 class="seat__name">台船正面席</h3>
               <p class="seat__price"><span class="seat__num">13,000</span>円<small>(税込)</small></p>
               <h3 class="seat__name">台船正面ペア席</h3>
