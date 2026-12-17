@@ -101,15 +101,35 @@ img { display: block; max-width: 100%; }
 .split__label small { font-weight: 500; color: var(--sub); }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-width: 760px; margin: 0 auto; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, .22); transform: translateY(110%); transition: transform .3s cubic-bezier(.22, .7, .2, 1); }
 .sheet.is-open { transform: none; }
-.sheet__grip { width: 44px; height: 4px; margin: -6px auto 12px; border-radius: 2px; background: #cfcbd6; }
-.sheet__row { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: start; }
-.sheet__img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; width: 96px; }
-.sheet__key { font-size: 13px; font-weight: 700; }
-.sheet__names { margin-top: 2px; font-size: 17px; font-weight: 700; line-height: 1.5; }
-.sheet__price { margin-top: 2px; font-size: 15px; }
-.sheet__state { display: inline-block; margin-top: 6px; padding: 1px 10px; border-radius: 3px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
-.sheet__state.is-open { background: var(--red); }
-.sheet__btns { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 16px; }
+.sheet__grip { width: 44px; height: 4px; margin: -6px auto 10px; border-radius: 2px; background: #cfcbd6; }
+.sheet { padding: 16px 0 calc(10px + env(safe-area-inset-bottom)); }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 16px 10px; border-bottom: 1px solid var(--line); }
+.sheet__key { font-size: 14px; font-weight: 700; }
+.sheet__key b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; margin-right: 6px; border-radius: 999px; font-size: 13px; }
+.sheet__x { width: 40px; height: 40px; border-radius: 50%; background: #f1eee8; font-size: 22px; line-height: 1; }
+.sheet__body { max-height: 52vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 16px 8px; overscroll-behavior: contain; }
+.sitem { padding: 14px 0; }
+.sitem + .sitem { border-top: 1px dashed var(--line); }
+.sitem__top { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; }
+.sitem__img { width: 96px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; }
+.sitem__area { font-size: 12.5px; color: var(--sub); }
+.sitem__name { font-size: 17px; font-weight: 700; line-height: 1.45; }
+.sitem__price { margin-top: 2px; font-size: 15px; }
+.sitem__state { display: inline-block; margin-top: 4px; padding: 1px 10px; border-radius: 3px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+.sitem__state.is-open { background: var(--red); }
+.sitem__desc { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.75; }
+.sitem__desc li + li { margin-top: 2px; }
+.sitem__desc.is-clamp li:nth-child(n+3) { display: none; }
+.sitem__more { margin-top: 4px; font-size: 13.5px; font-weight: 700; color: #27348b; text-decoration: underline; text-underline-offset: .3em; }
+.sitem__buy { display: grid; gap: 8px; margin-top: 12px; }
+.sitem__buy a, .sitem__buy span { display: grid; place-items: center; min-height: 48px; padding: 6px 14px; border-radius: 6px; font-size: 15px; font-weight: 700; text-align: center; text-decoration: none; }
+.sitem__buy a { background: var(--red); color: #fff; }
+.sitem__buy span { background: #ebe8e1; color: #8a8fa1; }
+.sheet__nav { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 10px 16px 0; border-top: 1px solid var(--line); }
+.sheet__step { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.sheet__list { min-height: 44px; font-size: 13.5px; font-weight: 700; color: var(--sub); text-decoration: underline; text-underline-offset: .3em; }
+.backmap { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); }
+.backmap[hidden] { display: none; }
 .btn { display: grid; place-items: center; min-height: 50px; padding: 0 18px; border-radius: 6px; font-size: 15.5px; font-weight: 700; letter-spacing: .06em; text-decoration: none; }
 .btn--red { background: var(--red); color: #fff; }
 .btn--line { border: 1px solid var(--line); background: #fff; }
@@ -264,25 +284,24 @@ img { display: block; max-width: 100%; }
   <div id="cards"></div>
 </section>
 
-<div class="sheet" id="sheet" aria-hidden="true">
+<div class="sheet" id="sheet" aria-hidden="true" role="dialog" aria-label="席種の説明">
   <div class="sheet__grip"></div>
-  <div class="sheet__row">
-    <img class="sheet__img" alt="">
-    <div>
-      <p class="sheet__key"></p>
-      <p class="sheet__names"></p>
-      <p class="sheet__price"></p>
-      <span class="sheet__state"></span>
-    </div>
+  <div class="sheet__head">
+    <p class="sheet__key"></p>
+    <button type="button" class="sheet__x" id="sheetClose" aria-label="閉じる">×</button>
   </div>
-  <div class="sheet__btns">
-    <button type="button" class="btn btn--red" id="sheetGo">この席種の説明を見る</button>
-    <button type="button" class="btn btn--line" id="sheetClose">閉じる</button>
+  <div class="sheet__body"></div>
+  <div class="sheet__nav">
+    <button type="button" class="sheet__step" id="sheetPrev">‹ 前の場所</button>
+    <button type="button" class="sheet__list" id="sheetGo">席種一覧で見る</button>
+    <button type="button" class="sheet__step" id="sheetNext">次の場所 ›</button>
   </div>
 </div>
 
+<button type="button" class="backmap" id="backmap" hidden>↑ マップに戻る</button>
+
 <script>
-var SEATS = [{"cat": "free", "key": "13", "names": ["ファストパス入場券"], "prices": ["6,000"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp"}, {"cat": "free", "key": "13", "names": ["一般エリア入場券"], "prices": ["5,000"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp"}, {"cat": "free", "key": "13", "names": ["車椅子＆同伴者エリア入場券"], "prices": ["13,200"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp"}, {"cat": "free", "key": "14", "names": ["入場券"], "prices": ["5,000"], "area": "なぎさ公園エリア内自由（東側）", "sold": true, "img": "assets/img/seats/nagisa_higashi.webp"}, {"cat": "special", "key": "12", "names": ["普通 枡席"], "prices": ["40,000"], "area": "柳ヶ崎ヨットハーバー", "sold": true, "img": "assets/img/seats/yacht_masu.webp"}, {"cat": "special", "key": "12", "names": ["イス見切席"], "prices": ["5,000"], "area": "柳ヶ崎ヨットハーバー", "sold": true, "img": "assets/img/seats/yacht_table.webp"}, {"cat": "special", "key": "12", "names": ["テーブル 見切席"], "prices": ["30,000"], "area": "柳ヶ崎ヨットハーバー", "sold": true, "img": "assets/img/seats/yacht_table.webp"}, {"cat": "special", "key": "3", "names": ["５名床几席"], "prices": ["70,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-shogi.webp"}, {"cat": "special", "key": "4", "names": ["プレミアＡ席"], "prices": ["10,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-premium.webp"}, {"cat": "special", "key": "2", "names": ["カップル席"], "prices": ["28,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-couple.webp"}, {"cat": "special", "key": "10", "names": ["マヂかシート"], "prices": ["112,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-madika2.webp"}, {"cat": "special", "key": "4", "names": ["プレミアＳ席"], "prices": ["12,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-premium.webp"}, {"cat": "isu", "key": "KANA", "names": ["イス席"], "prices": ["7,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-hiragana.webp"}, {"cat": "special", "key": "5", "names": ["６名用桟敷席"], "prices": ["48,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-sajiki.webp"}, {"cat": "special", "key": "5", "names": ["２名用桟敷席"], "prices": ["26,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-sajiki.webp"}, {"cat": "special", "key": "6", "names": ["カメラ指定席"], "prices": ["18,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-camera_sitei.webp"}, {"cat": "special", "key": "1", "names": ["エグゼクティブシート"], "prices": ["29,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-executive.webp"}, {"cat": "isu", "key": "AH", "names": ["湖岸エリア椅子席"], "prices": ["8,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-kohan.webp"}, {"cat": "free", "key": "13", "names": ["カメラエリア入場券"], "prices": ["15,400"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp"}, {"cat": "isu", "key": "AH", "names": ["ポムポムプリンオリジナル特典つきイス席"], "prices": ["9,100"], "area": "", "sold": true, "img": "assets/img/seats/pompompurin.webp"}, {"cat": "special", "key": "8", "names": ["シガリズムラブラブシート"], "prices": ["52,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-lovelove.webp"}, {"cat": "special", "key": "11", "names": ["ラグジュアリーシート"], "prices": ["115,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-luxury.webp"}, {"cat": "special", "key": "7", "names": ["2Fテラス眺望席"], "prices": ["16,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-a-qus.webp"}, {"cat": "special", "key": "9", "names": ["台船正面席", "台船正面ペア席"], "prices": ["13,000", "26,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-jtb2.webp"}];
+var SEATS = [{"cat": "free", "key": "13", "names": ["ファストパス入場券"], "prices": ["6,000"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp", "desc": ["場所取りの心配なし。混雑を避けて、入場したい方向け。"], "buy": [["https://www.funity.jp/tickets/biwakoh/showlist", "ファミマ発券 (外部サイト)"]]}, {"cat": "free", "key": "13", "names": ["一般エリア入場券"], "prices": ["5,000"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp", "desc": ["家族・グループでワイワイ花火を楽しめます。"], "buy": [["https://www.funity.jp/tickets/biwakoh/showlist", "ファミマ発券 (外部サイト)"]]}, {"cat": "free", "key": "13", "names": ["車椅子＆同伴者エリア入場券"], "prices": ["13,200"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp", "desc": ["専用入場口あり。介助者の方と一緒に、安心して観覧いただけます。", "※車椅子利用者1名＋同伴者1名までご来場可能。"], "buy": [["https://www.funity.jp/tickets/biwakoh/showlist", "ファミマ発券 (外部サイト)"]]}, {"cat": "free", "key": "14", "names": ["入場券"], "prices": ["5,000"], "area": "なぎさ公園エリア内自由（東側）", "sold": true, "img": "assets/img/seats/nagisa_higashi.webp", "desc": ["早めに入場できるファストパス付きプランも販売。", "観覧エリア内は自由席です。当日配布するレジャーシート内でご観覧ください。", "他のお客様の視界を妨げる可能性があるため、椅子やレジャーシート等のお持ち込み並びに場所取りはご遠慮ください。", "KKdayでの販売となります。"], "buy": [["https://www.kkday.com/product/580095?cid=19263&ud1=officialsite", "電子チケット(外部サイトへ遷移)"]]}, {"cat": "special", "key": "12", "names": ["普通 枡席"], "prices": ["40,000"], "area": "柳ヶ崎ヨットハーバー", "sold": true, "img": "assets/img/seats/yacht_masu.webp", "desc": ["2026年度新設の新エリアとなります。", "レジャーシート上で最大6名様まで花火をお楽しみいただけます。", "他のお客様の視界を妨げる可能性があるため、椅子のお持ち込みはご遠慮ください。", "※KKdayでの販売となります。", "※前方4列目までのお席をお楽しみいただけるプレミアム枡席プラン(48,000円)も用意しております。", "※枡席は二つのエリアを用意しておりますので画像とは異なる場所になる可能性がございます。", "※リセール対象外です。"], "buy": [["https://www.kkday.com/product/580096?cid=19263&ud1=officialsite&ud2=standardboxseat", "ご購入はこちら(外部サイトへ遷移)"]]}, {"cat": "special", "key": "12", "names": ["イス見切席"], "prices": ["5,000"], "area": "柳ヶ崎ヨットハーバー", "sold": true, "img": "assets/img/seats/yacht_table.webp", "desc": ["2026年度新設の新エリアとなります。", "椅子に座って花火をお楽しみいただけます。", "右方向にマンションがあり一部花火が見えにくい場合があります。予めご了承ください。", "※KKdayでの販売となります。", "※イス席は駐車場屋上と地上で複数のエリアを用意しておりますので画像とは異なる場所になる可能性がございます。", "※リセール対象外です。"], "buy": [["https://www.kkday.com/product/580096?cid=19263&ud1=officialsite&ud2=chairseat", "ご購入はこちら(外部サイトへ遷移)"]]}, {"cat": "special", "key": "12", "names": ["テーブル 見切席"], "prices": ["30,000"], "area": "柳ヶ崎ヨットハーバー", "sold": true, "img": "assets/img/seats/yacht_table.webp", "desc": ["びわ湖大花火大会の新エリア、駐車場の屋上の最前列から花火を観覧することができます。", "右方向にマンションがあり一部花火が見えにくい場合があります。予めご了承ください。", "最大6名様までご利用することが可能です。", "※KKdayでの販売となります。", "※リセール対象外です。"], "buy": [["https://www.kkday.com/product/580096?cid=19263&ud1=officialsite&ud2=chairseat", "ご購入はこちら(外部サイトへ遷移)"]]}, {"cat": "special", "key": "3", "names": ["５名床几席"], "prices": ["70,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-shogi.webp", "desc": ["小高いゆったりとした芝生スペースに風情のある寛ぎの床几席を設置飲み放題付きシートとなっております。", "表記の価格は、5名1組の価格となっております。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "残り1席！ご購入はこちら"]]}, {"cat": "special", "key": "4", "names": ["プレミアＡ席"], "prices": ["10,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-premium.webp", "desc": ["琵琶湖岸エリアの2列目をプレミアA席として販売！(エリア限定)"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "2", "names": ["カップル席"], "prices": ["28,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-couple.webp", "desc": ["マリーナ付近湖岸エリアの前3列をペア席として販売！", "※表記の価格は、ペア1組の価格となっております。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "10", "names": ["マヂかシート"], "prices": ["112,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-madika2.webp", "desc": ["打上位置より最短！びわ湖にせり出した桟橋から\"間近\"で大パノラマの花火を体験ください。", "ペア席でゆったりご観賞。", "リクライニングシートでゆったり", "専用トイレ付", "※表記の価格は、ペア1組の価格となっております。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "4", "names": ["プレミアＳ席"], "prices": ["12,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-premium.webp", "desc": ["琵琶湖岸エリアの最前列をプレミアS席として販売！(エリア限定)"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "isu", "key": "KANA", "names": ["イス席"], "prices": ["7,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-hiragana.webp", "desc": ["ゆったり椅子に座ってご観覧。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "5", "names": ["６名用桟敷席"], "prices": ["48,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-sajiki.webp", "desc": ["グループでのご観覧に最適！", "※クッションや座布団をご持参いただくと快適にご観覧いただけます。", "※表記の価格は、枡毎の価格となっております。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "5", "names": ["２名用桟敷席"], "prices": ["26,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-sajiki.webp", "desc": ["グループでのご観覧に最適！", "※クッションや座布団をご持参いただくと快適にご観覧いただけます。", "※表記の価格は、枡毎の価格となっております。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "6", "names": ["カメラ指定席"], "prices": ["18,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-camera_sitei.webp", "desc": ["ゆったりしたスペースで、カメラで撮影しながらご観賞。", "※幅・奥行共に約1ｍ。", "※1席1名用指定席となり、複数人での利用不可です。パイプ椅子を1席準備します。", "※隣同士譲り合って、撮影をしてください。", "※カメラやその他機器の盗難や破損等について、実行委員会では責任を負えませんので、管理には十分注意をしてください。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "1", "names": ["エグゼクティブシート"], "prices": ["29,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-executive.webp", "desc": ["リクライニングチェアでゆったり観覧！", "エリア専用トイレ設置・飲み放題付きシートとなっております。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "isu", "key": "AH", "names": ["湖岸エリア椅子席"], "prices": ["8,500"], "area": "", "sold": true, "img": "assets/img/seats/seat-kohan.webp", "desc": ["ゆったり椅子に座ってご観覧", "※イス席の中で、より湖畔に近いエリアとなっております。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "free", "key": "13", "names": ["カメラエリア入場券"], "prices": ["15,400"], "area": "なぎさ公園エリア内自由（西側）", "sold": true, "img": "assets/img/seats/seat-biwako.webp", "desc": ["三脚使用OK。花火を“作品”として残したい方向けの人気撮影エリア。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "isu", "key": "AH", "names": ["ポムポムプリンオリジナル特典つきイス席"], "prices": ["9,100"], "area": "", "sold": true, "img": "assets/img/seats/pompompurin.webp", "desc": ["びわ湖大花火大会限定のポムポムプリン特典付きイス席。", "花火を間近で楽しめるG・Hエリアを確約！さらに限定のオリジナル特典もご用意！", "※購入者特典", "①必ずもらえる「ポムポムプリンフォンタブ」※限定絵柄使用", "②数量限定コラボ食品「彦根でみつけた ポムポムプリンのイイプリン」割引券", "イスに座って特典も楽しみながら、ゆったりご覧ください。", "※特典②の割引券・商品は数量限定。割引券配布後も引換時に在庫がない場合もあります。ご了承ください。", "※特典内容は予告なく変更される場合があります。", "※変更によるキャンセル・返金はできません。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "8", "names": ["シガリズムラブラブシート"], "prices": ["52,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-lovelove.webp", "desc": ["※一般発売より販売", "【リセール対象外】", "一番人気エリアの大津港ターミナルにてペアでゆったりと鑑賞", "飲料（アルコール含む）飲み放題付", "※表記の価格は、ペア1組の価格となっております。", "※滋賀・びわ湖観光情報サイト内での販売となります"], "buy": [["https://www.biwako-visitors.jp/shigarhythm-activity/detail/?id=1206310", "ご購入はこちら(外部サイトへ遷移)"]]}, {"cat": "special", "key": "11", "names": ["ラグジュアリーシート"], "prices": ["115,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-luxury.webp", "desc": ["打上位置が目の前に！", "「マヂか！シート」後方に近接する好立地エリアで、ラグジュアリーにビールを堪能しながら、大パノラマの花火を体感いただけるペアチケットです。", "ペア席（2名様分）の料金となります。", "ビールのご提供がございます。（数量限定・規定量に達し次第終了）", "■販売期間", "2026年6月13日(土)10:00～8月6日(木)11:59"], "buy": [["https://tixplus.jp/feature/biwakohanabi_2026_luxury/", "ご購入はこちら(外部サイトへ遷移)"]]}, {"cat": "special", "key": "7", "names": ["2Fテラス眺望席"], "prices": ["16,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-a-qus.webp", "desc": ["①眺望が良い２階テラス(施設名：アーカス)からスケール大きく花火をご覧いただけるプランです。", "②和菓子は、叶匠寿庵「和菓子」と「お茶」を添え提供いたします。会場でお召し上がりいただけるようセットいたします。お持ち帰りでお土産としてもご利用可能です。(常温保存可能)", "③このエリアの運営はJTBが行います。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}, {"cat": "special", "key": "9", "names": ["台船正面席", "台船正面ペア席"], "prices": ["13,000", "26,000"], "area": "", "sold": true, "img": "assets/img/seats/seat-jtb2.webp", "desc": ["お茶付き・和菓子付き", "①台船正面から、花火を大迫力でお楽しみいただけるプランです。", "②和菓子は、叶匠寿庵「和菓子」と「お茶」を添え提供いたします。会場でお召し上がりいただけるようセットいたします。お持ち帰りでお土産としてもご利用可能です。(常温保存可能)", "③エリア専用トイレ設置がございます。", "④このエリアの運営はJTBが行います。", "⑤ペア席の場合、２名並び確約でご案内いたします。"], "buy": [["https://dticket.docomo.ne.jp/event/venue/260806BWHS13", "ご購入はこちら"]]}];
 var SPOTS = [["1", 110, 410, 146, 442], ["2", 145, 372, 246, 403], ["3", 186, 414, 212, 441], ["8", 212, 414, 240, 441], ["4", 262, 370, 312, 406], ["9", 278, 434, 358, 494], ["7", 388, 512, 484, 537], ["10", 634, 366, 690, 406], ["11", 688, 404, 732, 425], ["5", 732, 386, 790, 407], ["6", 790, 382, 886, 405], ["12", 160, 236, 302, 302], ["13", 1014, 346, 1078, 454], ["13", 1204, 340, 1316, 364], ["14", 1322, 340, 1466, 364], ["AH", 313, 405, 662, 433], ["AH", 732, 406, 896, 460], ["KANA", 376, 433, 662, 464], ["KANA", 376, 469, 592, 493]];
 var CROP_Y = 225, MAP_W = 1500, MAP_H = 590;
 var META = {
@@ -330,9 +349,12 @@ ORDER.forEach(function (k) {
     cards.appendChild(el);
   });
 });
+var backY = null, backAway = false;
 function goSeat(k) {
   var list = $$('.card[data-key="' + k + '"]');
   if (!list.length) return;
+  backY = window.scrollY; backAway = false;
+  $('#backmap').hidden = false;
   var top = list[0].getBoundingClientRect().top + window.scrollY - 70;
   window.scrollTo({ top: top, behavior: 'smooth' });
   list.forEach(function (el) { el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash'); });
@@ -385,22 +407,58 @@ function positions(k) { var t = TAGS[k]; return typeof t[0] === 'number' ? [t] :
 
 // 候補2
 var sheet = $('#sheet'), sheetKey = null;
+var CATNAME = { isu: '湖岸エリア椅子席/イス席', special: '特別席', free: '自由席' };
+function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 function openSheet(k) {
   sheetKey = k;
-  var first = byKey(k)[0];
-  $('.sheet__img', sheet).src = first.img;
-  $('.sheet__key', sheet).textContent = 'マップ ' + keyText(k) + '　' + ({ isu: '湖岸エリア椅子席/イス席', special: '特別席', free: '自由席' })[first.cat];
-  $('.sheet__names', sheet).textContent = names(k).join('・');
-  $('.sheet__price', sheet).textContent = minPrice(k) + '（税込）';
-  var st = $('.sheet__state', sheet);
-  st.textContent = allSold(k) ? '予定枚数終了' : '販売中';
-  st.classList.toggle('is-open', !allSold(k));
+  var list = byKey(k);
+  var cat = list[0].cat;
+  $('.sheet__key', sheet).innerHTML = '<b style="background:var(--' + cat + ');border:1px solid var(--' + cat + '-line)">' + keyText(k) + '</b>' + CATNAME[cat];
+  var body = $('.sheet__body', sheet);
+  body.innerHTML = list.map(function (s) {
+    var price = s.names.map(function (n, i) { return (s.names.length > 1 ? n + ' ' : '') + (s.prices[i] || '') + '円'; }).join('／') + '（税込）';
+    var buy = s.sold ? '<span>予定枚数終了</span>' : s.buy.map(function (b) { return '<a href="' + esc(b[0]) + '" target="_blank" rel="noopener">' + esc(b[1]) + '</a>'; }).join('');
+    return '<article class="sitem"><div class="sitem__top"><img class="sitem__img" src="' + s.img + '" alt="">' +
+      '<div>' + (s.area ? '<p class="sitem__area">' + esc(s.area) + '</p>' : '') + '<p class="sitem__name">' + esc(s.names.join('／')) + '</p>' +
+      '<p class="sitem__price">' + esc(price) + '</p><span class="sitem__state' + (s.sold ? '' : ' is-open') + '">' + (s.sold ? '予定枚数終了' : '販売中') + '</span></div></div>' +
+      (s.desc.length ? '<ul class="sitem__desc' + (s.desc.length > 2 ? ' is-clamp' : '') + '">' + s.desc.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
+        (s.desc.length > 2 ? '<button type="button" class="sitem__more">続きを読む</button>' : '') : '') +
+      '<div class="sitem__buy">' + buy + '</div></article>';
+  }).join('');
+  $$('.sitem__more', body).forEach(function (b) {
+    b.addEventListener('click', function () { b.previousElementSibling.classList.remove('is-clamp'); b.remove(); });
+  });
+  body.scrollTop = 0;
   sheet.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false');
-  $$('#m2 .pin, #m2a .pin').forEach(function (p) { p.classList.toggle('is-on', p.dataset.key === k); });
+  var pins = $$('#m2 .pin, #m2a .pin');
+  pins.forEach(function (p) { p.classList.toggle('is-on', p.dataset.key === k); });
+  // 押した場所がシートに隠れないよう、マップを寄せる
+  var pin = $('#m2 .pin[data-key="' + k + '"]');
+  var sc = $('#m2');
+  if (pin && sc && sc.contains(pin) && sheet.dataset.from === 'm2') {
+    sc.scrollTo({ left: Math.max(0, pin.offsetLeft - sc.clientWidth / 2), behavior: 'smooth' });
+  }
 }
 function closeSheet() { sheet.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true'); $$('#m2 .pin, #m2a .pin').forEach(function (p) { p.classList.remove('is-on'); }); }
+function stepSheet(d) {
+  var keys = ORDER.filter(function (k) { return names(k).length; });
+  var i = keys.indexOf(sheetKey);
+  openSheet(keys[(i + d + keys.length) % keys.length]);
+}
 $('#sheetClose').addEventListener('click', closeSheet);
+$('#sheetPrev').addEventListener('click', function () { stepSheet(-1); });
+$('#sheetNext').addEventListener('click', function () { stepSheet(1); });
 $('#sheetGo').addEventListener('click', function () { var k = sheetKey; closeSheet(); goSeat(k); });
+$('#backmap').addEventListener('click', function () {
+  if (backY !== null) window.scrollTo({ top: backY, behavior: 'smooth' });
+  $('#backmap').hidden = true;
+});
+window.addEventListener('scroll', function () {
+  if (backY === null) return;
+  var d = Math.abs(window.scrollY - backY);
+  if (d > 400) backAway = true;
+  if (backAway && d < 150) { $('#backmap').hidden = true; backY = null; backAway = false; }
+}, { passive: true });
 (function () {
   var c = base($('#m2'), false);
   ORDER.forEach(function (k) {
@@ -413,7 +471,7 @@ $('#sheetGo').addEventListener('click', function () { var k = sheetKey; closeShe
       b.style.cssText = pct(pos[0], pos[1]);
       b.textContent = keyText(k);
       b.setAttribute('aria-label', names(k).join('・'));
-      b.addEventListener('click', function () { openSheet(k); });
+      b.addEventListener('click', function () { sheet.dataset.from = b.closest('#m2') ? 'm2' : 'm2a'; openSheet(k); });
       c.appendChild(b);
     });
   });
@@ -460,7 +518,7 @@ $('#sheetGo').addEventListener('click', function () { var k = sheetKey; closeShe
       b.style.cssText = 'left:' + (px / d.w * 100) + '%;top:' + (py / d.h * 100) + '%';
       b.textContent = keyText(k);
       b.setAttribute('aria-label', names(k).join('・'));
-      b.addEventListener('click', function () { openSheet(k); });
+      b.addEventListener('click', function () { sheet.dataset.from = b.closest('#m2') ? 'm2' : 'm2a'; openSheet(k); });
       c.appendChild(b);
     });
   });
