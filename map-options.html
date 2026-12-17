@@ -71,6 +71,12 @@ img { display: block; max-width: 100%; }
 .pin--isu { background: var(--isu); } .pin--special { background: var(--special); } .pin--free { background: var(--free); }
 @keyframes pinpulse { 0%, 100% { box-shadow: 0 2px 8px rgba(0, 0, 0, .3), 0 0 0 0 rgba(204, 0, 51, .45); } 50% { box-shadow: 0 2px 8px rgba(0, 0, 0, .3), 0 0 0 7px rgba(204, 0, 51, 0); } }
 .pin.is-on { background: var(--red); color: #fff; animation: none; }
+.split { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.split .canvas { width: 100%; }
+.split .pin { min-width: 26px; height: 26px; font-size: 12px; padding: 0 5px; white-space: nowrap; }
+.split__label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; font-weight: 700; background: #f7f4ee; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.split__label:first-child { border-top: 0; }
+.split__label small { font-weight: 500; color: var(--sub); }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-width: 760px; margin: 0 auto; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, .22); transform: translateY(110%); transition: transform .3s cubic-bezier(.22, .7, .2, 1); }
 .sheet.is-open { transform: none; }
 .sheet__grip { width: 44px; height: 4px; margin: -6px auto 12px; border-radius: 2px; background: #cfcbd6; }
@@ -149,6 +155,7 @@ img { display: block; max-width: 100%; }
 </header>
 <nav class="tabs" aria-label="候補">
   <a href="#opt1" class="is-on">候補1 名前つきマップ</a>
+  <a href="#opt2a">候補2改 全体が見える</a>
   <a href="#opt2">候補2 番号ピン＋説明</a>
   <a href="#opt3">候補3 一覧から選ぶ</a>
   <a href="#opt4">候補4 縦型の簡易マップ</a>
@@ -164,6 +171,19 @@ img { display: block; max-width: 100%; }
   <div class="opt__body">
     <p class="hint">横にスクロールできます。名前札を押すと、その席種へ移動します。</p>
     <div class="scroller" id="m1"></div>
+  </div>
+</section>
+
+<section class="opt" id="opt2a">
+  <div class="opt__head">
+    <span class="opt__no">候補2改</span>
+    <h2 class="opt__title">候補2を、マップ全体が見える形に</h2>
+    <p class="opt__desc">横に長いマップを「西側」と「東側」の2段に折り返し、横スクロールなしで全体を1画面に収めました。番号ピンを押すと、下から席種の説明が出ます。</p>
+    <ul class="opt__pros"><li>スクロールせずに会場全体が見える</li><li>候補2の「押してから確かめて移動」はそのまま</li><li>西側と東側のつながりは「東側へ続く」の印で示す</li></ul>
+  </div>
+  <div class="opt__body">
+    <p class="hint">番号を押してください。</p>
+    <div class="split" id="m2a"></div>
   </div>
 </section>
 
@@ -345,9 +365,9 @@ function openSheet(k) {
   st.textContent = allSold(k) ? '予定枚数終了' : '販売中';
   st.classList.toggle('is-open', !allSold(k));
   sheet.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false');
-  $$('#m2 .pin').forEach(function (p) { p.classList.toggle('is-on', p.dataset.key === k); });
+  $$('#m2 .pin, #m2a .pin').forEach(function (p) { p.classList.toggle('is-on', p.dataset.key === k); });
 }
-function closeSheet() { sheet.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true'); $$('#m2 .pin').forEach(function (p) { p.classList.remove('is-on'); }); }
+function closeSheet() { sheet.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true'); $$('#m2 .pin, #m2a .pin').forEach(function (p) { p.classList.remove('is-on'); }); }
 $('#sheetClose').addEventListener('click', closeSheet);
 $('#sheetGo').addEventListener('click', function () { var k = sheetKey; closeSheet(); goSeat(k); });
 (function () {
@@ -360,6 +380,53 @@ $('#sheetGo').addEventListener('click', function () { var k = sheetKey; closeShe
       b.type = 'button'; b.dataset.key = k;
       b.className = 'pin pin--' + META[k][1];
       b.style.cssText = pct(pos[0], pos[1]);
+      b.textContent = keyText(k);
+      b.setAttribute('aria-label', names(k).join('・'));
+      b.addEventListener('click', function () { openSheet(k); });
+      c.appendChild(b);
+    });
+  });
+})();
+
+// 候補2改：西側と東側の2段
+(function () {
+  var holder = $('#m2a');
+  // ピンの位置（元のマップの座標）
+  var PINS = {
+    west: { img: 'assets/img/map/map2026-west.webp', x: 0, y: 225, w: 690, h: 475,
+      pins: [['12', 300, 265], ['2', 95, 335], ['3', 205, 315], ['8', 320, 335], ['4', 440, 315], ['1', 60, 470],
+             ['9', 318, 465], ['AH', 487, 419], ['KANA', 612, 478], ['7', 436, 525], ['10', 610, 330]] },
+    east: { img: 'assets/img/map/map2026-east.webp', x: 686, y: 312, w: 814, h: 288,
+      pins: [['11', 742, 350], ['5', 808, 340], ['6', 878, 348], ['AH', 814, 433], ['13', 1046, 425], ['14', 1394, 352]] }
+  };
+  [['west', '西側', '大津港・浜大津'], ['east', '東側へ続く', 'びわ湖ホール・なぎさ公園']].forEach(function (part) {
+    var d = PINS[part[0]];
+    var lab = document.createElement('p');
+    lab.className = 'split__label';
+    lab.innerHTML = (part[0] === 'east' ? '↓ ' : '') + part[1] + '<small>' + part[2] + '</small>';
+    holder.appendChild(lab);
+    var c = document.createElement('div');
+    c.className = 'canvas';
+    c.innerHTML = '<img src="' + d.img + '" alt="会場マップ（' + part[1] + '）" width="' + d.w + '" height="' + d.h + '"><svg viewBox="0 0 ' + d.w + ' ' + d.h + '" preserveAspectRatio="none"></svg>';
+    holder.appendChild(c);
+    var svg = $('svg', c);
+    d.pins.forEach(function (pn) {
+      var k = pn[0];
+      if (!names(k).length) return;
+      var px = pn[1] - d.x, py = pn[2] - d.y;
+      spotsOf(k).forEach(function (s) {
+        var cx = (s[1] + s[3]) / 2 - d.x, cy = (s[2] + s[4]) / 2 - d.y;
+        if (cx < 0 || cx > d.w || cy < 0 || cy > d.h) return;
+        if (Math.abs(cx - px) < 30 && Math.abs(cy - py) < 30) return;
+        var l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        l.setAttribute('x1', cx); l.setAttribute('y1', cy); l.setAttribute('x2', px); l.setAttribute('y2', py);
+        l.setAttribute('stroke', '#171a2b'); l.setAttribute('stroke-width', '2.4');
+        svg.appendChild(l);
+      });
+      var b = document.createElement('button');
+      b.type = 'button'; b.dataset.key = k;
+      b.className = 'pin pin--' + META[k][1];
+      b.style.cssText = 'left:' + (px / d.w * 100) + '%;top:' + (py / d.h * 100) + '%';
       b.textContent = keyText(k);
       b.setAttribute('aria-label', names(k).join('・'));
       b.addEventListener('click', function () { openSheet(k); });
