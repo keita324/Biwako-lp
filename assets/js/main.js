@@ -195,13 +195,17 @@
      マップと席種をつなぐ：ブロックを押すと席種へ、席種の「マップ」を押すとマップへ
      ------------------------------------------------------------------ */
   (function mapLink() {
-    var map = $('#venue-map .map');
+    var pmap = $('#venue-map .pmap');
     var seatsRoot = $('#seats');
-    if (!map || !seatsRoot) return;
-    var canvas = $('.map__canvas', map);
+    if (!pmap || !seatsRoot) return;
+    var sc = $('.pmap__scroll', pmap);
+    var CAT = { isu: '湖岸エリア椅子席/イス席', special: '特別席', free: '自由席' };
+    var KEYLABEL = { AH: 'A〜H', KANA: 'あ〜さ' };
+    function keyText(k) { return KEYLABEL[k] || k; }
     function cardsFor(key) { return $$('.seat[data-map="' + key + '"]', seatsRoot); }
-    function go(el) {
-      var top = el.getBoundingClientRect().top + window.scrollY - 110;
+    function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    function go(el, offset) {
+      var top = el.getBoundingClientRect().top + window.scrollY - (offset || 110);
       window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
     function flash(list) {
@@ -209,60 +213,109 @@
       setTimeout(function () { list.forEach(function (el) { el.classList.remove('is-flash'); }); }, 2600);
     }
 
-    // 各ブロックに席種名をつける（席種がないブロックは押せないようにする）
-    $$('.map__spot', map).forEach(function (spot) {
+    // 席種のない番号は隠す
+    var pins = $$('.pmap__pin', pmap);
+    pins.forEach(function (p) {
+      var list = cardsFor(p.dataset.map);
+      if (!list.length) { p.hidden = true; return; }
       var names = [];
-      cardsFor(spot.dataset.map).forEach(function (c) {
-        $$('.seat__name', c).forEach(function (h) { var s = h.textContent.trim(); if (names.indexOf(s) === -1) names.push(s); });
-      });
-      if (!names.length) { spot.hidden = true; return; }
-      var label = names.join('・');
-      $('.map__tip', spot).textContent = label;
-      spot.setAttribute('aria-label', label + '（席種の説明へ移動）');
+      list.forEach(function (c) { $$('.seat__name', c).forEach(function (h) { var s = text(h); if (names.indexOf(s) < 0) names.push(s); }); });
+      p.setAttribute('aria-label', 'マップ ' + keyText(p.dataset.map) + '：' + names.join('・'));
     });
+    var keys = [];
+    pins.forEach(function (p) { if (!p.hidden && keys.indexOf(p.dataset.map) < 0) keys.push(p.dataset.map); });
 
-    // 拡大表示：マップを大きく開いて、ブロックを押しやすくする
-    var zoom = document.createElement('div');
-    zoom.className = 'mapzoom';
-    zoom.hidden = true;
-    zoom.setAttribute('role', 'dialog');
-    zoom.setAttribute('aria-modal', 'true');
-    zoom.setAttribute('aria-label', '会場マップ（拡大）');
-    zoom.innerHTML =
-      '<div class="mapzoom__bar"><p class="mapzoom__hint">番号や色のついたブロックを押すと、その席種の説明に移動します。</p>' +
-      '<button type="button" class="mapzoom__close">閉じる</button></div>' +
-      '<div class="mapzoom__scroll"></div>';
-    var zoomCanvas = canvas.cloneNode(true);
-    $('img', zoomCanvas).removeAttribute('loading');
-    $('.mapzoom__scroll', zoom).appendChild(zoomCanvas);
-    document.body.appendChild(zoom);
-    var opener = null;
-    function openZoom() {
-      opener = document.activeElement;
-      zoom.hidden = false;
-      document.documentElement.classList.add('is-mapzoom');
-      $('.mapzoom__close', zoom).focus();
-    }
-    function closeZoom() {
-      zoom.hidden = true;
-      document.documentElement.classList.remove('is-mapzoom');
-      if (opener && opener.focus) opener.focus({ preventScroll: true });
-    }
-    $('.mapzoom__close', zoom).addEventListener('click', closeZoom);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !zoom.hidden) closeZoom(); });
-    $$('.map__zoom').forEach(function (b) { b.addEventListener('click', openZoom); });
-    canvas.addEventListener('click', function (e) { if (!e.target.closest('.map__spot')) openZoom(); });
+    // ---- 下から出る席種の説明 ----
+    var sheet = document.createElement('div');
+    sheet.className = 'psheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', '席種の説明');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.innerHTML =
+      '<div class="psheet__grip"></div>' +
+      '<div class="psheet__head"><p class="psheet__key"></p><button type="button" class="psheet__x" aria-label="閉じる">×</button></div>' +
+      '<div class="psheet__body"></div>' +
+      '<div class="psheet__nav"><button type="button" class="psheet__step" data-step="-1">‹ 前の場所</button>' +
+      '<button type="button" class="psheet__list">席種一覧で見る</button>' +
+      '<button type="button" class="psheet__step" data-step="1">次の場所 ›</button></div>';
+    document.body.appendChild(sheet);
+    var current = null;
 
-    // ブロックを押したら席種へ（ページ内のマップでも、拡大表示でも）
-    document.addEventListener('click', function (e) {
-      var spot = e.target.closest && e.target.closest('.map__spot');
-      if (!spot) return;
-      e.preventDefault();
-      var list = cardsFor(spot.dataset.map);
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function item(c) {
+      var img = $('.seat__img img', c);
+      var area = text($('.seat__area', c));
+      var heads = $$('.seat__name', c).map(function (h, i) {
+        var price = $$('.seat__price', c)[i];
+        return '<p class="psheet__name">' + esc(text(h)) + '</p>' + (price ? '<p class="psheet__price">' + esc(text(price)) + '</p>' : '');
+      }).join('');
+      var sold = c.classList.contains('is-soldout');
+      var desc = $('.seat__desc', c);
+      var buy = sold ? '<span class="psheet__closed">予定枚数終了</span>' :
+        $$('a.btn--buy', c).map(function (a) {
+          return '<a class="psheet__buy" href="' + esc(a.href) + '"' + (a.target ? ' target="_blank" rel="noopener"' : '') + '>' + esc(text(a)) + '</a>';
+        }).join('');
+      return '<article class="psheet__item"><div class="psheet__top">' +
+        (img ? '<img class="psheet__img" src="' + esc(img.getAttribute('src')) + '" alt="">' : '<span></span>') +
+        '<div>' + (area ? '<p class="psheet__area">' + esc(area) + '</p>' : '') + heads +
+        '<span class="psheet__state' + (sold ? '' : ' is-open') + '">' + (sold ? '予定枚数終了' : '販売中') + '</span></div></div>' +
+        (desc ? '<div class="psheet__desc">' + desc.innerHTML + '</div>' : '') +
+        '<div class="psheet__btns">' + buy + '</div></article>';
+    }
+    function openSheet(k) {
+      current = k;
+      var list = cardsFor(k);
       if (!list.length) return;
-      if (!zoom.hidden) closeZoom();
-      var cat = (list[0].dataset.cat || '').split(' ')[0];
-      var btn = $('.filter__btn[data-filter="' + cat + '"]');
+      var cat = list[0].dataset.cat;
+      $('.psheet__key', sheet).innerHTML = '<b class="psheet__no psheet__no--' + cat + '">' + keyText(k) + '</b>' + CAT[cat];
+      var body = $('.psheet__body', sheet);
+      body.innerHTML = list.map(item).join('');
+      $$('.psheet__desc', body).forEach(function (d) {
+        d.classList.remove('is-clamped', 'is-open');
+        if (d.textContent.trim().length < 70) return;
+        d.classList.add('is-clamp');
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'psheet__more'; b.textContent = '続きを読む';
+        b.addEventListener('click', function () { d.classList.remove('is-clamp'); b.remove(); });
+        d.insertAdjacentElement('afterend', b);
+      });
+      body.scrollTop = 0;
+      sheet.classList.add('is-open');
+      sheet.setAttribute('aria-hidden', 'false');
+      pins.forEach(function (p) { p.classList.toggle('is-on', p.dataset.map === k); });
+      // 押した番号が見えるよう、マップを横に寄せる
+      var pin = $('.pmap__pin[data-map="' + k + '"]', pmap);
+      if (pin && sc.scrollWidth > sc.clientWidth) {
+        sc.scrollTo({ left: Math.max(0, pin.offsetLeft - sc.clientWidth / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
+    function closeSheet() {
+      sheet.classList.remove('is-open');
+      sheet.setAttribute('aria-hidden', 'true');
+      pins.forEach(function (p) { p.classList.remove('is-on'); });
+    }
+    $('.psheet__x', sheet).addEventListener('click', closeSheet);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+    $$('.psheet__step', sheet).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = keys.indexOf(current);
+        openSheet(keys[(i + parseInt(b.dataset.step, 10) + keys.length) % keys.length]);
+      });
+    });
+    pins.forEach(function (p) { p.addEventListener('click', function () { openSheet(p.dataset.map); }); });
+
+    // ---- 席種一覧へ移動 → 「マップに戻る」 ----
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'pback';
+    back.hidden = true;
+    back.textContent = '↑ マップに戻る';
+    document.body.appendChild(back);
+    var backY = null, away = false;
+    function toSeats(k) {
+      var list = cardsFor(k);
+      if (!list.length) return;
+      var btn = $('.filter__btn[data-filter="' + list[0].dataset.cat + '"]');
       if (btn) btn.click();
       list.forEach(function (c) {
         c.hidden = false;
@@ -270,23 +323,64 @@
         var d = c.closest('details');
         if (d) d.open = true;
       });
+      backY = window.scrollY; away = false;
+      back.hidden = false;
       go(list[0]);
       flash(list);
+    }
+    $('.psheet__list', sheet).addEventListener('click', function () { var k = current; closeSheet(); toSeats(k); });
+    back.addEventListener('click', function () {
+      if (backY !== null) window.scrollTo({ top: backY, behavior: reduceMotion ? 'auto' : 'smooth' });
+      back.hidden = true; backY = null;
     });
+    window.addEventListener('scroll', function () {
+      if (backY === null) return;
+      var d = Math.abs(window.scrollY - backY);
+      if (d > 400) away = true;
+      if (away && d < 150) { back.hidden = true; backY = null; }
+    }, { passive: true });
 
-    // 席種の「マップ」を押したらマップへ
+    // 席種カードの「マップ」から、マップへ戻る
     $$('.seat__map', seatsRoot).forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        go(map);
-        var spots = $$('.map__spot[data-map="' + a.dataset.map + '"]', map);
-        // スマホでマップを横にスクロールしているときは、その場所が見えるように寄せる
-        if (spots.length && map.scrollWidth > map.clientWidth) {
-          map.scrollLeft = spots[0].offsetLeft - map.clientWidth / 2 + spots[0].offsetWidth / 2;
-        }
-        flash(spots);
+        back.hidden = true; backY = null;
+        go(pmap);
+        var ps = $$('.pmap__pin[data-map="' + a.dataset.map + '"]', pmap);
+        if (ps.length && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, ps[0].offsetLeft - sc.clientWidth / 2);
+        flash(ps);
       });
     });
+
+    // ---- 横にスクロールできることを伝える ----
+    function edges() {
+      var max = sc.scrollWidth - sc.clientWidth;
+      pmap.classList.toggle('is-scrollable', max > 4);
+      pmap.classList.toggle('is-mid', sc.scrollLeft > 8);
+      pmap.classList.toggle('is-end', sc.scrollLeft >= max - 8);
+    }
+    sc.addEventListener('scroll', edges, { passive: true });
+    window.addEventListener('resize', edges);
+    edges();
+    var hinted = false, hideTimer = null;
+    function hideHint() { pmap.classList.remove('is-hint'); clearTimeout(hideTimer); }
+    ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) {
+      sc.addEventListener(ev, function () { hinted = true; hideHint(); }, { passive: true });
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting || hinted) return;
+        edges();
+        if (!pmap.classList.contains('is-scrollable')) return;
+        hinted = true; io.disconnect();
+        pmap.classList.add('is-hint');
+        hideTimer = setTimeout(hideHint, 3600);
+        if (reduceMotion) return;
+        setTimeout(function () { sc.scrollTo({ left: 160, behavior: 'smooth' }); }, 700);
+        setTimeout(function () { sc.scrollTo({ left: 0, behavior: 'smooth' }); }, 1700);
+      }, { threshold: 0.6 });
+      io.observe(sc);
+    }
   })();
 
   /* ------------------------------------------------------------------
