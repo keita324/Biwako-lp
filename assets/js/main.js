@@ -232,7 +232,6 @@
     sheet.setAttribute('aria-label', '席種の説明');
     sheet.setAttribute('aria-hidden', 'true');
     sheet.innerHTML =
-      '<div class="psheet__grip"></div>' +
       '<div class="psheet__head"><p class="psheet__key"></p><button type="button" class="psheet__x" aria-label="閉じる">×</button></div>' +
       '<div class="psheet__body"></div>' +
       '<div class="psheet__nav"><button type="button" class="psheet__step" data-step="-1">‹ 前の場所</button>' +
@@ -251,38 +250,59 @@
       }).join('');
       var sold = c.classList.contains('is-soldout');
       var desc = $('.seat__desc', c);
-      var buy = sold ? '<span class="psheet__closed">予定枚数終了</span>' :
+      var buy = sold ? '' :
         $$('a.btn--buy', c).map(function (a) {
           return '<a class="psheet__buy" href="' + esc(a.href) + '"' + (a.target ? ' target="_blank" rel="noopener"' : '') + '>' + esc(text(a)) + '</a>';
         }).join('');
       return '<article class="psheet__item"><div class="psheet__top">' +
         (img ? '<img class="psheet__img" src="' + esc(img.getAttribute('src')) + '" alt="">' : '<span></span>') +
         '<div>' + (area ? '<p class="psheet__area">' + esc(area) + '</p>' : '') + heads +
-        '<span class="psheet__state' + (sold ? '' : ' is-open') + '">' + (sold ? '予定枚数終了' : '販売中') + '</span></div></div>' +
-        (desc ? '<div class="psheet__desc">' + desc.innerHTML + '</div>' : '') +
-        '<div class="psheet__btns">' + buy + '</div></article>';
+        '<p class="psheet__meta"><span class="psheet__state' + (sold ? '' : ' is-open') + '">' + (sold ? '予定枚数終了' : '販売中') + '</span>' +
+        (desc ? '<button type="button" class="psheet__more" aria-expanded="false">説明を見る</button>' : '') + '</p></div></div>' +
+        (desc ? '<div class="psheet__desc" hidden>' + desc.innerHTML + '</div>' : '') +
+        (buy ? '<div class="psheet__btns">' + buy + '</div>' : '') + '</article>';
+    }
+    // 番号のある範囲（マップの上側）を隠さない高さに、説明を収める
+    var HEAD = 84;
+    function pinArea() {
+      var top = pmap.getBoundingClientRect().top, low = top;
+      pins.forEach(function (p) { if (!p.hidden) low = Math.max(low, p.getBoundingClientRect().bottom); });
+      return { top: top, height: low - top + 10 };
+    }
+    function fitSheet() {
+      var room = Math.max(190, window.innerHeight - HEAD - pinArea().height);
+      // 説明を開いていないあいだは、席種が多くても小さいまま（中でスクロール）
+      var reading = $('.psheet__desc:not([hidden])', sheet);
+      sheet.style.maxHeight = (reading ? room : Math.min(room, 340)) + 'px';
+    }
+    function showMap() {
+      var a = pinArea();
+      if (a.top < HEAD - 10 || a.top + a.height > window.innerHeight - sheet.offsetHeight) go(pmap, HEAD);
     }
     function openSheet(k) {
       current = k;
       var list = cardsFor(k);
       if (!list.length) return;
       var cat = list[0].dataset.cat;
-      $('.psheet__key', sheet).innerHTML = '<b class="psheet__no psheet__no--' + cat + '">' + keyText(k) + '</b>' + CAT[cat];
+      $('.psheet__key', sheet).innerHTML = '<b class="psheet__no psheet__no--' + cat + '">' + keyText(k) + '</b>' + CAT[cat] + (list.length > 1 ? '（' + list.length + '席種）' : '');
       var body = $('.psheet__body', sheet);
       body.innerHTML = list.map(item).join('');
-      $$('.psheet__desc', body).forEach(function (d) {
-        d.classList.remove('is-clamped', 'is-open');
-        if (d.textContent.trim().length < 70) return;
-        d.classList.add('is-clamp');
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'psheet__more'; b.textContent = '続きを読む';
-        b.addEventListener('click', function () { d.classList.remove('is-clamp'); b.remove(); });
-        d.insertAdjacentElement('afterend', b);
+      $$('.psheet__more', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var d = $('.psheet__desc', b.closest('.psheet__item'));
+          d.hidden = !d.hidden;
+          b.textContent = d.hidden ? '説明を見る' : '説明を閉じる';
+          b.setAttribute('aria-expanded', String(!d.hidden));
+          fitSheet();
+          showMap();
+        });
       });
+      fitSheet();
       body.scrollTop = 0;
       sheet.classList.add('is-open');
       sheet.setAttribute('aria-hidden', 'false');
       pins.forEach(function (p) { p.classList.toggle('is-on', p.dataset.map === k); });
+      showMap();
       // 押した番号が見えるよう、マップを横に寄せる
       var pin = $('.pmap__pin[data-map="' + k + '"]', pmap);
       if (pin && sc.scrollWidth > sc.clientWidth) {
@@ -303,6 +323,14 @@
       });
     });
     pins.forEach(function (p) { p.addEventListener('click', function () { openSheet(p.dataset.map); }); });
+
+    window.addEventListener('resize', fitSheet);
+    // マップから離れたら、説明も自動で閉じる
+    window.addEventListener('scroll', function () {
+      if (!sheet.classList.contains('is-open')) return;
+      var r = pmap.getBoundingClientRect();
+      if (r.bottom < HEAD || r.top > window.innerHeight) closeSheet();
+    }, { passive: true });
 
     // ---- 席種一覧へ移動 → 「マップに戻る」 ----
     var back = document.createElement('button');
